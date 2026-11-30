@@ -1,0 +1,59 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+import { buildManifest, buildSiteContent } from "../app/panel/sections.js";
+import { pushManifestToPanel } from "../app/panel/push-manifest.js";
+import * as defaults from "../app/content.js";
+
+/*
+ * The manifest the Refine Admin panel builds Haus99's editor from must stay
+ * inside the panel's limits (100 fields a section, 40 a list item, keys in
+ * its pattern), or the panel refuses the whole push.
+ */
+test("the manifest stays inside the panel's limits", () => {
+  const { sections, groups } = buildManifest();
+  assert.ok(sections.length > 0 && groups.length > 0);
+  const slugs = new Set();
+  for (const section of sections) {
+    assert.match(section.slug, /^[a-z][a-zA-Z0-9-]*$/, section.slug);
+    assert.ok(!slugs.has(section.slug), `duplicate section ${section.slug}`);
+    slugs.add(section.slug);
+    assert.ok(section.fields.length <= 100, `${section.slug} has ${section.fields.length} fields`);
+    const keys = new Set();
+    for (const field of section.fields) {
+      assert.ok(!keys.has(field.key), `duplicate key ${section.slug}.${field.key}`);
+      keys.add(field.key);
+      if (field.type === "LIST") {
+        assert.ok(field.itemFields?.length > 0 && field.itemFields.length <= 40, `${section.slug}.${field.key}`);
+      }
+    }
+  }
+});
+
+test("with nothing from the panel the page shows the built-in copy", () => {
+  const content = buildSiteContent({});
+  assert.equal(content.hero.title ?? content.hero.heading, defaults.hero.title ?? defaults.hero.heading);
+  assert.ok(content.nav.length > 0);
+  assert.ok(content.residences.items.every((item) => item.image));
+});
+
+test("a refused manifest push logs the status only, never the panel's reply", async () => {
+  const logged = [];
+  const original = console.error;
+  console.error = (...args) => logged.push(args.join(" "));
+  globalThis.fetch = async () =>
+    new Response("Bearer secret-token echoed back", { status: 422, statusText: "Unprocessable Content" });
+  try {
+    const result = await pushManifestToPanel({ CONTENT_API_URL: "https://panel.example", CONTENT_API_TOKEN: "t" });
+    assert.deepEqual(result, { pushed: false, reason: "status 422" });
+  } finally {
+    console.error = original;
+  }
+  assert.equal(logged.length, 1);
+  assert.match(logged[0], /422/);
+  assert.doesNotMatch(logged[0], /secret-token/);
+});
+
+test("the push is skipped quietly until the panel is configured", async () => {
+  assert.deepEqual(await pushManifestToPanel({}), { pushed: false, reason: "unconfigured" });
+});
