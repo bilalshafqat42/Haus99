@@ -20,8 +20,10 @@ export async function pushManifestToPanel(env = process.env) {
       signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) {
-      const detail = await response.text().catch(() => "");
-      console.error("Manifest push failed:", response.status, detail.slice(0, 500));
+      // Status only, never the reply body: a misconfigured endpoint can echo
+      // the request back, and the request carries the API token. The panel
+      // shows the reason for a refused manifest on its own Dashboard.
+      console.error("Manifest push failed:", response.status, response.statusText);
       return { pushed: false, reason: `status ${response.status}` };
     }
     const result = await response.json().catch(() => ({}));
