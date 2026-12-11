@@ -68,10 +68,15 @@ function siteUrlIsStaging() {
 const nextConfig = {
   images: {
     remotePatterns: imageHosts.map((hostname) => ({ protocol: "https", hostname })),
-    // AVIF first (about 20% smaller than WebP for photos), WebP for browsers
-    // without it. Safe behind Cloudflare: it passes /_next/image through
-    // uncached, so each browser's Accept header reaches the server.
-    formats: ["image/avif", "image/webp"],
+    // WebP only (11 December 2026 audit). AVIF was smaller but takes about
+    // three times longer to encode, and the Render server encodes every size
+    // again after each deploy or restart (its image cache is on a disk that
+    // is wiped). On a cold server the hero took about 7 seconds for one
+    // phone visitor, and a few visitors at once stalled the server until
+    // Render restarted it. Every current browser supports WebP, and one
+    // format per URL also lets Cloudflare cache /_next/image safely (its
+    // cache ignores the Accept header a second format would depend on).
+    formats: ["image/webp"],
     // Next's defaults plus 1440, 2560 and 2880: a full-width image on a 1440px
     // retina laptop picks 2880 instead of jumping to 3840 (about 40% fewer pixels).
     deviceSizes: [640, 750, 828, 1080, 1200, 1440, 1920, 2048, 2560, 2880, 3840],
