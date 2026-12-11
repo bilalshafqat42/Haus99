@@ -819,9 +819,8 @@ button.distance-row[aria-pressed="true"] .distance-icon { background: var(--gold
 /* Register                                                           */
 /* ------------------------------------------------------------------ */
 .register {
-  background:
-    radial-gradient(ellipse at 30% 0%, rgba(255, 255, 255, 0.08), transparent 60%),
-    var(--green);
+  /* The same green leather as the key figures band */
+  background: var(--green-stats) url("/images/green-leather.webp") center / cover no-repeat;
   color: var(--white);
   padding-block: clamp(96px, 14vw, 200px);
   text-align: center;
