@@ -81,7 +81,6 @@ export const SECTIONS = [
     fields: [
       text("eyebrow", "Small heading", project.eyebrow),
       text("title", "Heading", project.title),
-      long("text", "Text", project.text),
       text("footnote", "Footnote", project.footnote),
       list(
         "slides",

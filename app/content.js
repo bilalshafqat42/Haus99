@@ -58,7 +58,6 @@ export const intro = {
 export const project = {
   eyebrow: "The project",
   title: "Just 99. Each with more to offer.",
-  text: "The adaptable sunroom becomes whatever the year asks of it.",
   footnote: "The sunroom, set five ways",
   // TO CONFIRM: only slide 1's caption is in the design; 2 to 5 describe the stand-in images
   slides: [

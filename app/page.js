@@ -155,7 +155,6 @@ export default async function Home() {
           <div className="container section-head">
             <p className="eyebrow">{project.eyebrow}</p>
             <h2 className="display h2">{project.title}</h2>
-            <p className="body">{project.text}</p>
           </div>
           <Carousel label="Project renders" className="carousel-wide" footnote={project.footnote}>
             {project.slides.filter((s) => s.image).map((s, i) => (
