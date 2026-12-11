@@ -26,7 +26,7 @@ function StructuredData({ site, intro }) {
         "@id": `${url}/#residence`,
         name: site.name,
         url,
-        description: intro.text,
+        description: intro.text.replace(/\s+/g, " ").trim(),
         image: `${url}/images/og-share.jpg`,
         numberOfAccommodationUnits: 99,
         address: {
@@ -141,7 +141,12 @@ export default async function Home() {
           <div className="container container-text">
             <Monogram />
             <h2 className="display intro-title">{intro.title}</h2>
-            <p className="lede">{intro.text}</p>
+            {intro.eyebrow && <p className="intro-eyebrow">{intro.eyebrow}</p>}
+            <div className="intro-text">
+              {intro.text.split(/\n\s*\n/).map((para) => para.trim()).filter(Boolean).map((para, i) => (
+                <p key={i}>{para}</p>
+              ))}
+            </div>
           </div>
         </section>
 

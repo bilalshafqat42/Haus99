@@ -65,7 +65,11 @@ export const SECTIONS = [
     slug: "intro",
     label: "Introduction",
     group: "homepage",
-    fields: [long("title", "Heading", intro.title), long("text", "Text", intro.text)],
+    fields: [
+      text("title", "Heading", intro.title),
+      text("eyebrow", "Small heading", intro.eyebrow),
+      long("text", "Text (a blank line starts a new paragraph)", intro.text),
+    ],
   },
   {
     slug: "project",

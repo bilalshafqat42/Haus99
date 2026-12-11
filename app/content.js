@@ -44,8 +44,15 @@ export const stats = [
 ];
 
 export const intro = {
-  title: "A refined expression of contemporary living, brought to Jumeirah Village Triangle.",
-  text: "Shaped by sweeping glass facades, generous natural light and an intimate architectural character, the design bridges interior spaces with the surrounding green landscape.",
+  title: "A Collection Apart",
+  eyebrow: "Jumeirah Village Triangle",
+  // A blank line starts a new paragraph
+  text: [
+    "A private collection of just 99 distinguished residences, HAUS 99 introduces a refined expression of contemporary living to Jumeirah Village Triangle.",
+    "Shaped by sweeping glass facades, generous natural light, and an intimate architectural character, the design gracefully bridges interior spaces with the surrounding green landscape, establishing an address of quiet elegance and enduring style.",
+    "The portfolio is exceptionally versatile, from meticulously crafted studios and flexible one and two-bedroom apartments to exclusive three- and four-bedroom duplexes and townhouses.",
+    "Across two dedicated levels, an elite suite of amenities completes an environment built for effortless, elevated living.",
+  ].join("\n\n"),
 };
 
 export const project = {

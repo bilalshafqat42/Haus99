@@ -41,7 +41,12 @@ function decodeEntities(text) {
 export function toPlainText(value) {
   if (typeof value !== "string") return "";
   if (!/[<&]/.test(value)) return value;
-  return decodeEntities(value.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]*>/g, ""));
+  return decodeEntities(
+    value
+      .replace(/<\/p>\s*<p[^>]*>/gi, "\n\n") // keep paragraphs from a rich-text editor
+      .replace(/<br\s*\/?>/gi, " ")
+      .replace(/<[^>]*>/g, "")
+  );
 }
 
 /*

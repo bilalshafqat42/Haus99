@@ -433,9 +433,55 @@ main:focus { outline: none; }
 /* ------------------------------------------------------------------ */
 /* Intro                                                              */
 /* ------------------------------------------------------------------ */
-.intro { padding-block: var(--section-y); text-align: center; }
-.intro .monogram { margin-inline: auto; margin-bottom: 26px; }
-.intro-title { font-size: clamp(26px, 2.6vw, 36px); line-height: 1.32; margin-bottom: 44px; }
+.intro {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: var(--section-y);
+  text-align: center;
+  background: var(--white);
+}
+/* The large 9H monogram behind the text, as in the Figma (from
+   public/h-banner.jpg, re-cut as a transparent sand-coloured shape so it
+   reads on every screen) */
+.intro::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: clamp(24px, 4vw, 58px);
+  left: 50%;
+  width: clamp(380px, 63vw, 920px);
+  aspect-ratio: 1600 / 1333;
+  transform: translateX(-50%);
+  background: url("/images/intro-monogram.webp") center / contain no-repeat;
+  opacity: 0.55;
+  pointer-events: none;
+}
+.intro .monogram { margin-inline: auto; margin-bottom: 22px; }
+.intro-title {
+  font-size: clamp(36px, 4.4vw, 64px);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--green);
+}
+.intro-eyebrow {
+  margin-top: 22px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.intro-text {
+  max-width: 640px;
+  margin: clamp(36px, 4vw, 52px) auto 0;
+  font-family: var(--body);
+  font-size: clamp(15px, 1.2vw, 17px);
+  line-height: 1.65;
+  font-weight: 300;
+  color: var(--text);
+}
+.intro-text p + p { margin-top: 1.65em; }
 
 /* ------------------------------------------------------------------ */
 /* Section heads                                                      */
