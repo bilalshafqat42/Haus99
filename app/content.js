@@ -71,13 +71,15 @@ export const project = {
 export const residences = {
   eyebrow: "The residences",
   title: "A home for every chapter",
-  text: "Studios to four-bedroom townhouses, 318 to 3,263 sq ft, from AED 594,000.",
-  // TO CONFIRM: the design shows 9 types but only names three, all with the studio's
-  // figures. Types 4 to 9 and every price and size except the studio need Sales sign-off.
+  text: "Meticulously proportioned studios, flexible one and two bedroom apartments, some with adaptable sunrooms, and exclusive multi-bedroom duplexes and townhouses. Every home is crafted to feel bright, airy and inherently expansive, balancing a bold modern aesthetic with private, relaxed comfort.",
+  linkLabel: "See every residence type",
+  // TO CONFIRM: where this link should go (a floor-plan page or brochure); for now the enquiry form
+  linkHref: "#register",
+  // Studio, 1 and 2 Bedroom figures are from the Figma. TO CONFIRM: types 4 to 9 need Sales sign-off.
   items: [
     { name: "Studio", kind: "Apartment", price: "AED 594,000", size: "318 sq ft" },
-    { name: "1 Bedroom", kind: "Apartment", price: "Price on request", size: "Size TBC" },
-    { name: "2 Bedroom", kind: "Apartment", price: "Price on request", size: "Size TBC" },
+    { name: "1 Bedroom", kind: "Apartment", price: "AED 1,041,000", size: "668 sq ft" },
+    { name: "2 Bedroom", kind: "Apartment", price: "AED 1,623,000", size: "1,124 sq ft" },
     { name: "1 Bedroom + Sunroom", kind: "Apartment", price: "Price on request", size: "Size TBC" },
     { name: "2 Bedroom + Sunroom", kind: "Apartment", price: "Price on request", size: "Size TBC" },
     { name: "2 Bedroom Duplex", kind: "Duplex", price: "Price on request", size: "Size TBC" },
@@ -90,15 +92,14 @@ export const residences = {
 export const paymentPlan = {
   eyebrow: "Payment plan",
   title: "30 / 70",
-  text: "30% during construction, 70% on handover. Completion is scheduled for the fourth quarter of 2028.",
+  // A line break in the text is kept on the page
+  text: "30% during construction, 70% on handover.\nCompletion is scheduled for the fourth quarter of 2028.",
   steps: [
-    { label: "On booking", value: "5% + DLD" },
-    { label: "After 1 month from booking", value: "5%" },
-    { label: "After 2 months from booking", value: "5%" },
-    { label: "After 3 months from booking", value: "5%" },
-    { label: "After 7 months from booking", value: "5%" },
-    { label: "After 11 months from booking", value: "5%" },
-    { label: "On completion, Q4 2028", value: "70%" },
+    { label: "On booking", value: "10%" },
+    { label: "After 1 month from booking", value: "10%" },
+    { label: "After 6 months from booking", value: "5%" },
+    { label: "After 12 months from booking", value: "5%" },
+    { label: "On completion", value: "70%" },
   ],
 };
 

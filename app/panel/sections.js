@@ -97,9 +97,13 @@ export const SECTIONS = [
     fields: [
       text("eyebrow", "Small heading", residences.eyebrow),
       text("title", "Heading", residences.title),
-      long("text", "Text", residences.text),
+      // New keys for the Figma copy (were text/items), so copy saved before the
+      // redesign no longer overrides it
+      long("description", "Text", residences.text),
+      text("linkLabel", "Link text", residences.linkLabel),
+      link("linkHref", "Link", residences.linkHref),
       list(
-        "items",
+        "types",
         "Residence types",
         "Residence type",
         [text("name", "Name"), text("kind", "Kind"), text("price", "Price"), text("size", "Size"), image("image", "Image")],
@@ -114,9 +118,11 @@ export const SECTIONS = [
     fields: [
       text("eyebrow", "Small heading", paymentPlan.eyebrow),
       text("title", "Headline figure", paymentPlan.title),
-      long("text", "Text", paymentPlan.text),
+      // New keys for the Figma plan (were text/steps), so the plan saved before
+      // the redesign no longer overrides it
+      long("summary", "Text (a line break is kept)", paymentPlan.text),
       list(
-        "steps",
+        "instalments",
         "Instalments",
         "Instalment",
         [text("label", "When"), text("value", "Amount")],
@@ -316,11 +322,15 @@ export function buildSiteContent(panel = {}) {
     project: { ...project, ...v.project },
     residences: {
       ...residences,
-      ...v.residences,
+      eyebrow: v.residences.eyebrow,
+      title: v.residences.title,
+      text: v.residences.description,
+      linkLabel: v.residences.linkLabel,
+      linkHref: v.residences.linkHref,
       // A residence type with no image of its own uses the shared render.
-      items: v.residences.items.map((item) => ({ ...item, image: item.image || "/images/residence-bedroom.jpg" })),
+      items: v.residences.types.map((item) => ({ ...item, image: item.image || "/images/residence-bedroom.jpg" })),
     },
-    paymentPlan: { ...paymentPlan, ...v.paymentPlan },
+    paymentPlan: { ...paymentPlan, eyebrow: v.paymentPlan.eyebrow, title: v.paymentPlan.title, text: v.paymentPlan.summary, steps: v.paymentPlan.instalments },
     amenities: { ...amenities, ...v.amenities },
     location: {
       ...location,

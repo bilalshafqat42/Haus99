@@ -180,12 +180,17 @@ export default async function Home() {
                 <p className="eyebrow">{residences.eyebrow}</p>
                 <h2 className="display h2">{residences.title}</h2>
                 <p className="body">{residences.text}</p>
+                {residences.linkLabel && (
+                  <a href={residences.linkHref} className="text-link">
+                    {residences.linkLabel}
+                  </a>
+                )}
               </div>
             }
           >
             {residences.items.map((r, i) => (
               <article key={`${i}-${r.name}`} className="residence-card">
-                <Image src={r.image} alt="" fill quality={90} sizes="(max-width: 640px) 80vw, 380px" />
+                <Image src={r.image} alt="" fill quality={90} sizes="(max-width: 640px) 80vw, (max-width: 1023px) 30vw, 34vw" />
                 <div className="residence-card-top">
                   <span>{pad(i + 1)}</span>
                   <span>{r.kind}</span>
