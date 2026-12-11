@@ -573,18 +573,20 @@ main:focus { outline: none; }
 .carousel-cards .carousel-track,
 .carousel-amenities .carousel-track {
   --track-start: max(var(--gutter), calc((100% - var(--content)) / 2));
+  /* The looping copies would otherwise show a sliver of the previous card in
+     the left margin: cards start at the content edge, as in the design */
+  clip-path: inset(0 0 0 var(--track-start));
 }
 .carousel-cards .carousel-track { grid-auto-columns: clamp(260px, 30vw, 378px); gap: 26px; }
 .residences .section-head .body { max-width: 1000px; }
 .residences .section-head .text-link { margin-top: 36px; }
-/* Desktop: exactly three cards across the content width, as in the Figma
-   (the fourth peeks in past the right edge) */
+/* Desktop: two and a half cards across the content width */
 @media (min-width: 1024px) {
   .residences { container-type: inline-size; }
   .residences .carousel-bar { align-items: flex-start; }
   .residences .carousel-controls { margin-top: 20px; }
   .carousel-cards .carousel-track {
-    grid-auto-columns: calc((min(var(--content), 100cqw - 2 * var(--gutter)) - 2 * 26px) / 3);
+    grid-auto-columns: calc((min(var(--content), 100cqw - 2 * var(--gutter)) - 2 * 26px) / 2.5);
   }
 }
 
@@ -910,12 +912,14 @@ button.distance-row[aria-pressed="true"] .distance-icon { background: var(--gold
 .footer ul a { display: inline-block; padding-block: 4px; margin-block: -4px; }
 .footer ul a:hover { color: var(--brown); }
 .footer-partners img { height: auto; }
+/* Developed by / Powered by: two centred columns, each label above its logo */
 .footer-partners {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 24px 56px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 32px;
   margin-top: 72px; padding-bottom: 60px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--line-warm);
   font-size: 14px; color: var(--text);
 }
+.footer-partners > div { display: flex; flex-direction: column; align-items: center; gap: 28px; }
 .footer-bottom {
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px;
   margin-top: 64px; font-size: 14px; color: var(--text);
@@ -960,16 +964,8 @@ button.distance-row[aria-pressed="true"] .distance-icon { background: var(--gold
 }
 
 @media (max-width: 767px) {
-  /* Partner logos in two columns: each label with its logo underneath */
-  .footer-partners {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto auto;
-    grid-auto-flow: column;
-    align-items: center;
-    justify-items: start;
-    gap: 14px 24px;
-  }
+  .footer-partners > div { gap: 18px; }
+  .footer-partners img { max-width: 100%; }
   /* Phones: footer links tall enough to tap (24px minimum) */
   .footer ul { gap: 10px; }
   .footer ul a { margin-block: 0; }

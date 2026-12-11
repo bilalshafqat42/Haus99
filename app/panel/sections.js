@@ -173,7 +173,8 @@ export const SECTIONS = [
       text("eyebrow", "Small heading", developers.eyebrow),
       text("title", "Heading", developers.title),
       long("refine", "About Refine", developers.refine),
-      long("hausen", "About Hausen", developers.hausen),
+      // Was "hausen": renamed so the copy saved with the old founding year no longer applies
+      long("hausenAbout", "About Hausen", developers.hausen),
       image("hausenLogo", "Hausen logo (dark, on light backgrounds)", developers.hausenLogo, {
         helperText: "Shown in this section and the footer. A transparent PNG or SVG, at least 400px wide.",
       }),
@@ -203,7 +204,8 @@ export const SECTIONS = [
       text("phoneLabel", "Phone, as shown", site.phoneLabel),
       link("phoneHref", "Phone link", site.phoneHref, { helperText: "For example tel:800733463" }),
       text("email", "Email", site.email),
-      text("address", "Address", site.address),
+      // Was "address": renamed so the office address from the Figma replaces the old saved one
+      text("officeAddress", "Address", site.address),
       link("brochureHref", "Brochure link", site.brochureHref, { helperText: "The brochure PDF, or #register for the form" }),
       link("privacyHref", "Privacy policy link", site.privacyHref),
       link("mapsHref", "Google Maps link", site.mapsHref),
@@ -314,7 +316,7 @@ export function buildSiteContent(panel = {}) {
   const v = Object.fromEntries(SECTIONS.map(({ slug }) => [slug, sectionValues(slug, panel)]));
 
   return {
-    site: { ...site, ...v.contact },
+    site: { ...site, ...v.contact, address: v.contact.officeAddress },
     nav: v.navigation.items.filter(isLink),
     hero: { ...hero, ...v.hero, tags: v.hero.tags.map((t) => t.label).filter(Boolean) },
     stats: v.stats.items.filter((s) => s.value && s.label),
@@ -337,7 +339,7 @@ export function buildSiteContent(panel = {}) {
       ...v.location,
       distances: v.location.distances.filter((d) => d.place).map((d) => ({ ...d, coords: coordsFor(d.place), icon: iconFor(d.place) })),
     },
-    developers: { ...developers, ...v.developers },
+    developers: { ...developers, ...v.developers, hausen: v.developers.hausenAbout },
     enquiry: { ...enquiry, ...v.enquiry },
     // The collection section was removed, so a saved footer link to it is dropped
     footer: { ...footer, ...v.footer, explore: (v.footer.explore ?? footer.explore).filter(isLink).filter((l) => l.href !== "#collection") },

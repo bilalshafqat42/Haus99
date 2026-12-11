@@ -14,7 +14,7 @@ export const site = {
   phoneLabel: "800 REFINE (733463)",
   phoneHref: "tel:800733463",
   email: "sales@refinedubai.com",
-  address: "Dubai, United Arab Emirates",
+  address: "Office 4701, Floor 47, Ubora Tower, Marasi Drive, Business Bay, Dubai",
   // TO CONFIRM: swap for the brochure PDF; until then it opens the register form
   brochureHref: "#register",
   privacyHref: "#", // TO CONFIRM: privacy policy page (required before the form goes live)
@@ -144,7 +144,7 @@ export const developers = {
   refine:
     "Delivered as Refine's turnkey project, HAUS 99 reflects a commitment to execution excellence under a single platform. Refine is a UAE-based development management company overseeing the entire real estate lifecycle, from land acquisition and feasibility through construction oversight, sales and post-handover administration.",
   hausen:
-    "A boutique developer of residential and commercial addresses defined by architectural integrity and timeless design. Established in 2009 and backed by an alliance of seven private companies across Georgia, Romania and Dubai, Hausen pairs development with construction, engineering and logistics.",
+    "A boutique developer of residential and commercial addresses defined by architectural integrity and timeless design. Established in 2015 and backed by an alliance of seven private companies across Georgia, Romania and Dubai, Hausen pairs development with construction, engineering and logistics.",
 };
 
 export const enquiry = {

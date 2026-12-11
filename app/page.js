@@ -345,10 +345,14 @@ export default async function Home() {
           </div>
 
           <div className="footer-partners">
-            <span>Developed by</span>
-            <HausenLogo src={developers.hausenLogo} width={74} />
-            <span>Powered by</span>
-            <RefineLogo src={developers.refineLogo} width={122} />
+            <div>
+              <span>Developed by</span>
+              <HausenLogo src={developers.hausenLogo} width={110} />
+            </div>
+            <div>
+              <span>Powered by</span>
+              <RefineLogo src={developers.refineLogo} width={120} />
+            </div>
           </div>
 
           <div className="footer-bottom">

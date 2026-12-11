@@ -1,6 +1,6 @@
 "use client";
 
-import { Children, useCallback, useEffect, useRef, useState } from "react";
+import { Children, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 const pad = (n) => String(n).padStart(2, "0");
 
@@ -29,6 +29,12 @@ const reducedMotion = () =>
  *
  * controls: "top" puts the counter and arrows above the track (with `head`
  * on the left when given), "bottom" puts them below with `footnote`.
+ *
+ * Infinite loop: once the slides do not all fit, the set is rendered three
+ * times (the copies either side are hidden from screen readers and the Tab
+ * key). Whenever scrolling settles in a copy, the track jumps by one set
+ * width to the same slide in the middle set, which looks identical, so it
+ * can be scrolled forever in both directions.
  */
 export default function Carousel({
   children,
@@ -43,6 +49,10 @@ export default function Carousel({
   const slides = Children.toArray(children);
   const total = slides.length;
   const [state, setState] = useState({ index: 0, atStart: true, atEnd: total <= 1, scrollable: total > 1 });
+  const [loop, setLoop] = useState(false);
+  const loopRef = useRef(false);
+  const indexRef = useRef(0);
+  const draggingRef = useRef(false);
 
   const step = useCallback(() => {
     const track = trackRef.current;
@@ -52,36 +62,93 @@ export default function Carousel({
     return first.getBoundingClientRect().width + gap;
   }, []);
 
+  // The slides' total width against the room they have: do they need to scroll?
+  const overflows = useCallback(() => {
+    const track = trackRef.current;
+    if (!track || total < 2) return false;
+    const css = getComputedStyle(track);
+    const room = track.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+    const gap = parseFloat(css.columnGap) || 0;
+    return total * step() - gap > room + 4;
+  }, [step, total]);
+
+  // Entering the loop: start on the first real slide, in the middle set
+  useLayoutEffect(() => {
+    loopRef.current = loop;
+    const track = trackRef.current;
+    if (!track) return;
+    track.scrollLeft = loop ? (total + indexRef.current) * step() : indexRef.current * step();
+  }, [loop, step, total]);
+
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
     let frame = 0;
+    let idle = 0;
     const measure = () => {
+      const need = overflows();
+      if (need !== loopRef.current) {
+        setLoop(need);
+        return;
+      }
+      if (loopRef.current) {
+        const index = (((Math.round(track.scrollLeft / step()) % total) + total) % total);
+        indexRef.current = index;
+        setState((prev) =>
+          prev.index === index && prev.scrollable && !prev.atStart && !prev.atEnd
+            ? prev
+            : { index, atStart: false, atEnd: false, scrollable: true },
+        );
+        return;
+      }
       const max = track.scrollWidth - track.clientWidth;
       const scrollable = max > 4;
       const atStart = track.scrollLeft <= 4;
       const atEnd = track.scrollLeft >= max - 4;
       const index = atEnd ? total - 1 : Math.min(total - 1, Math.round(track.scrollLeft / step()));
+      indexRef.current = index;
       setState((prev) =>
         prev.index === index && prev.atStart === atStart && prev.atEnd === atEnd && prev.scrollable === scrollable
           ? prev
           : { index, atStart, atEnd, scrollable },
       );
     };
+    // Back to the middle set once scrolling has settled in one of the copies
+    const recentre = () => {
+      if (!loopRef.current || draggingRef.current) return;
+      const size = step();
+      const raw = Math.round(track.scrollLeft / size);
+      if (raw >= total && raw < total * 2) return;
+      const snap = track.style.scrollSnapType;
+      track.style.scrollSnapType = "none";
+      track.scrollLeft += (raw < total ? total : -total) * size;
+      track.style.scrollSnapType = snap;
+    };
     const update = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(measure);
+      // For browsers without scrollend: settled once the scroll events stop
+      clearTimeout(idle);
+      idle = setTimeout(recentre, 180);
+    };
+    // A new size moves every slide: keep the same one in view
+    const resized = () => {
+      if (loopRef.current) track.scrollLeft = (total + indexRef.current) * step();
+      update();
     };
     measure();
     track.addEventListener("scroll", update, { passive: true });
-    const observer = new ResizeObserver(update);
+    track.addEventListener("scrollend", recentre);
+    const observer = new ResizeObserver(resized);
     observer.observe(track);
     return () => {
       cancelAnimationFrame(frame);
+      clearTimeout(idle);
       track.removeEventListener("scroll", update);
+      track.removeEventListener("scrollend", recentre);
       observer.disconnect();
     };
-  }, [step, total]);
+  }, [overflows, step, total]);
 
   /*
    * Mouse dragging. Touch and trackpads already scroll the track natively,
@@ -112,6 +179,7 @@ export default function Carousel({
       if (e.pointerType !== "mouse" || e.button !== 0) return;
       if (track.scrollWidth - track.clientWidth <= 4) return;
       restoreSnap();
+      draggingRef.current = true;
       drag = { id: e.pointerId, x: e.clientX, left: track.scrollLeft, moved: false };
     };
 
@@ -132,6 +200,7 @@ export default function Carousel({
       if (!drag || e.pointerId !== drag.id) return;
       const { moved, left } = drag;
       drag = null;
+      draggingRef.current = false;
       if (!moved) return;
       suppressClick = true;
       setTimeout(() => (suppressClick = false), 0);
@@ -199,10 +268,10 @@ export default function Carousel({
 
   const arrows = scrollable ? (
     <div className="carousel-arrows">
-      <button type="button" onClick={() => go(-1)} disabled={atStart} aria-label={`Previous ${label}`}>
+      <button type="button" onClick={() => go(-1)} disabled={!loop && atStart} aria-label={`Previous ${label}`}>
         <Arrow direction="prev" />
       </button>
-      <button type="button" onClick={() => go(1)} disabled={atEnd} aria-label={`Next ${label}`}>
+      <button type="button" onClick={() => go(1)} disabled={!loop && atEnd} aria-label={`Next ${label}`}>
         <Arrow direction="next" />
       </button>
     </div>
@@ -221,11 +290,19 @@ export default function Carousel({
       )}
 
       <ul ref={trackRef} className={`carousel-track${scrollable ? " is-draggable" : ""}`} aria-label={label} tabIndex={scrollable ? 0 : -1}>
-        {slides.map((slide, i) => (
-          <li key={i} className="carousel-slide">
-            {slide}
-          </li>
-        ))}
+        {(loop ? [0, 1, 2] : [1]).map((set) =>
+          slides.map((slide, i) =>
+            set === 1 ? (
+              <li key={`${set}-${i}`} className="carousel-slide">
+                {slide}
+              </li>
+            ) : (
+              <li key={`${set}-${i}`} className="carousel-slide" aria-hidden="true" inert>
+                {slide}
+              </li>
+            ),
+          ),
+        )}
       </ul>
 
       {progress && scrollable && (
