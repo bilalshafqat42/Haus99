@@ -58,7 +58,6 @@ export const intro = {
 export const project = {
   eyebrow: "The project",
   title: "Just 99. Each with more to offer.",
-  footnote: "The sunroom, set five ways",
   // TO CONFIRM: only slide 1's caption is in the design; 2 to 5 describe the stand-in images
   slides: [
     { image: "/images/facade-south.jpg", caption: "A Facade from the South Street" },
@@ -67,16 +66,6 @@ export const project = {
     { image: "/images/amenity-lobby.jpg", caption: "The Double-Height Lobby" },
     { image: "/images/residence-bedroom.jpg", caption: "A Residence Interior" },
   ],
-};
-
-export const collection = {
-  eyebrow: "The collection",
-  title: "Just 99. Each with more to offer.",
-  paragraphs: [
-    "Meticulously proportioned studios, flexible one and two bedroom apartments, some with adaptable sunrooms, and exclusive multi-bedroom duplexes and townhouses.",
-    "Every home is crafted to feel bright, airy and inherently expansive, balancing a bold modern aesthetic with private, relaxed comfort.",
-  ],
-  linkLabel: "See every residence type",
 };
 
 export const residences = {
@@ -166,7 +155,6 @@ export const enquiry = {
 export const footer = {
   blurb: "A collection of 99 private residences in Jumeirah Village Triangle, Dubai.",
   explore: [
-    { label: "The collection", href: "#collection" },
     { label: "Residences", href: "#residences" },
     { label: "Amenities", href: "#amenities" },
     { label: "Location", href: "#location" },

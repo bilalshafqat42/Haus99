@@ -76,7 +76,6 @@ export default async function Home() {
     stats,
     intro,
     project,
-    collection,
     residences,
     paymentPlan,
     amenities,
@@ -156,7 +155,7 @@ export default async function Home() {
             <p className="eyebrow">{project.eyebrow}</p>
             <h2 className="display h2">{project.title}</h2>
           </div>
-          <Carousel label="Project renders" className="carousel-wide" footnote={project.footnote}>
+          <Carousel label="Project renders" className="carousel-wide">
             {project.slides.filter((s) => s.image).map((s, i) => (
               <figure key={`${i}-${s.caption}`} className="render">
                 <Image src={s.image} alt="" fill quality={90} sizes="(max-width: 767px) 86vw, min(82vw, 1141px)" />
@@ -167,26 +166,6 @@ export default async function Home() {
               </figure>
             ))}
           </Carousel>
-        </section>
-
-        {/* The collection */}
-        <section className="collection" id="collection">
-          <div className="container split">
-            <div>
-              <p className="eyebrow">{collection.eyebrow}</p>
-              <h2 className="display h2">{collection.title}</h2>
-            </div>
-            <div className="body-stack">
-              {collection.paragraphs.map((p, i) => (
-                <p key={i} className="body">
-                  {p}
-                </p>
-              ))}
-              <a href="#residences" className="text-link">
-                {collection.linkLabel}
-              </a>
-            </div>
-          </div>
         </section>
 
         {/* Residences */}

@@ -27,7 +27,7 @@ const list = (key, label, itemLabel, itemFields, items) => ({
   default: items,
 });
 
-const { site, nav, hero, stats, intro, project, collection, residences, paymentPlan, amenities, location, developers, enquiry, footer } =
+const { site, nav, hero, stats, intro, project, residences, paymentPlan, amenities, location, developers, enquiry, footer } =
   defaults;
 
 export const SECTION_GROUPS = [
@@ -81,7 +81,6 @@ export const SECTIONS = [
     fields: [
       text("eyebrow", "Small heading", project.eyebrow),
       text("title", "Heading", project.title),
-      text("footnote", "Footnote", project.footnote),
       list(
         "slides",
         "Slides",
@@ -89,17 +88,6 @@ export const SECTIONS = [
         [image("image", "Image"), text("caption", "Caption")],
         project.slides.map(({ image, caption }) => ({ image, caption }))
       ),
-    ],
-  },
-  {
-    slug: "collection",
-    label: "The collection",
-    group: "homepage",
-    fields: [
-      text("eyebrow", "Small heading", collection.eyebrow),
-      text("title", "Heading", collection.title),
-      list("paragraphs", "Paragraphs", "Paragraph", [long("text", "Paragraph")], collection.paragraphs.map((p) => ({ text: p }))),
-      text("linkLabel", "Link text", collection.linkLabel),
     ],
   },
   {
@@ -326,7 +314,6 @@ export function buildSiteContent(panel = {}) {
     stats: v.stats.items.filter((s) => s.value && s.label),
     intro: { ...intro, title: v.intro.heading, eyebrow: v.intro.eyebrow, text: v.intro.body },
     project: { ...project, ...v.project },
-    collection: { ...collection, ...v.collection, paragraphs: v.collection.paragraphs.map((p) => p.text).filter(Boolean) },
     residences: {
       ...residences,
       ...v.residences,
@@ -342,7 +329,8 @@ export function buildSiteContent(panel = {}) {
     },
     developers: { ...developers, ...v.developers },
     enquiry: { ...enquiry, ...v.enquiry },
-    footer: { ...footer, ...v.footer, explore: (v.footer.explore ?? footer.explore).filter(isLink) },
+    // The collection section was removed, so a saved footer link to it is dropped
+    footer: { ...footer, ...v.footer, explore: (v.footer.explore ?? footer.explore).filter(isLink).filter((l) => l.href !== "#collection") },
   };
 }
 

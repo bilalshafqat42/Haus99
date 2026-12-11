@@ -111,7 +111,7 @@ main:focus { outline: none; }
 }
 /* Sections without the outer frame get the same inset, so their content
    lines up with framed sections at every screen width */
-.intro, .collection, .payment { padding-inline: var(--frame); }
+.intro, .payment { padding-inline: var(--frame); }
 .container-text { max-width: calc(920px + var(--gutter) * 2); }
 
 .split {
@@ -605,8 +605,6 @@ main:focus { outline: none; }
 /* ------------------------------------------------------------------ */
 /* Collection                                                         */
 /* ------------------------------------------------------------------ */
-.collection { padding-block: var(--section-y); }
-.collection .split { align-items: start; }
 .body-stack { display: grid; gap: 28px; justify-items: start; padding-top: 18px; }
 
 /* ------------------------------------------------------------------ */
