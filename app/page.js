@@ -93,7 +93,7 @@ export default async function Home() {
       <main id="main" tabIndex={-1}>
         {/* Hero */}
         <section className="frame hero">
-          <Image src={hero.image} alt="HAUS 99 exterior at dusk" fill preload fetchPriority="high" sizes="100vw" className="hero-image" />
+          <Image src={hero.image} alt="HAUS 99 exterior at dusk" fill preload fetchPriority="high" quality={90} sizes="100vw" className="hero-image" />
           <div className="hero-shade" aria-hidden="true" />
           <div className="container hero-content">
             <h1 className="display hero-title">{hero.title}</h1>
@@ -127,6 +127,11 @@ export default async function Home() {
               </div>
             ))}
           </dl>
+          {/* Desktop: the Hausen logo closes the key figures, as in the design
+              (phones and tablets show it at the top of the hero instead) */}
+          <div className="stats-developer">
+            <HausenLogo src={developers.hausenLogoLight} width={132} />
+          </div>
         </section>
 
         {/* Intro */}
@@ -148,7 +153,7 @@ export default async function Home() {
           <Carousel label="Project renders" className="carousel-wide" footnote={project.footnote}>
             {project.slides.filter((s) => s.image).map((s, i) => (
               <figure key={`${i}-${s.caption}`} className="render">
-                <Image src={s.image} alt="" fill sizes="(max-width: 767px) 86vw, min(82vw, 1141px)" />
+                <Image src={s.image} alt="" fill quality={90} sizes="(max-width: 767px) 86vw, min(82vw, 1141px)" />
                 <figcaption>
                   <span>{pad(i + 1)}</span>
                   {s.caption}
@@ -195,7 +200,7 @@ export default async function Home() {
           >
             {residences.items.map((r, i) => (
               <article key={`${i}-${r.name}`} className="residence-card">
-                <Image src={r.image} alt="" fill sizes="(max-width: 640px) 80vw, 380px" />
+                <Image src={r.image} alt="" fill quality={90} sizes="(max-width: 640px) 80vw, 380px" />
                 <div className="residence-card-top">
                   <span>{pad(i + 1)}</span>
                   <span>{r.kind}</span>
@@ -251,7 +256,7 @@ export default async function Home() {
             {amenities.items.map((a, i) => (
               <article key={`${i}-${a.title}`} className="amenity">
                 <div className="amenity-image">
-                  {a.image && <Image src={a.image} alt={a.title} fill sizes="(max-width: 640px) 80vw, 460px" />}
+                  {a.image && <Image src={a.image} alt={a.title} fill quality={90} sizes="(max-width: 640px) 80vw, 460px" />}
                 </div>
                 <h3 className="display">
                   <span>{pad(i + 1)}</span>

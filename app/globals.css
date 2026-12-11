@@ -11,6 +11,7 @@
   --gold: #c7965b;
   --green: #5b6147;
   --green-deep: #4f543e;
+  --green-stats: #50573f; /* the key figures band in the Figma */
   --cream: #f8efe8;
   --sand: #efe2d6;
   --paper: #fcfbf9;
@@ -29,7 +30,9 @@
   --frame: clamp(8px, 1.67vw, 24px);
   /* One content width for every section, so all left and right edges line
      up with the header logo and its Register button */
-  --content: 1152px;
+  /* The content width, matched to the Figma desktop frame: at 1440px the
+     content starts 102px inside the 1392px hero frame */
+  --content: 1188px;
   --gutter: clamp(20px, 5vw, 40px);
   --section-y: clamp(72px, 9vw, 128px);
   --header-h: 96px;
@@ -347,7 +350,7 @@ main:focus { outline: none; }
 /* ------------------------------------------------------------------ */
 /* Stats                                                              */
 /* ------------------------------------------------------------------ */
-.stats { background: var(--green); color: var(--white); margin-top: 0 !important; }
+.stats { background: var(--green-stats); color: var(--white); margin-top: 0 !important; }
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -356,12 +359,43 @@ main:focus { outline: none; }
 .stats-grid > div {
   display: flex; flex-direction: column-reverse; gap: 10px;
   padding-inline: 32px;
-  border-left: 1px solid rgba(255, 255, 255, 0.28);
+  border-left: 1px solid rgba(255, 255, 255, 0.22);
 }
 .stats-grid > div:first-child { border-left: 0; padding-left: 0; }
 .stats-grid > div:last-child { padding-right: 0; }
 .stats-grid dd { font-size: clamp(20px, 1.8vw, 26px); font-weight: 300; line-height: 1.2; white-space: nowrap; }
 .stats-grid dt { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.82; }
+.stats-developer { display: none; }
+
+/* Desktop, as in the Figma: the Hausen logo sits at the right end of the key
+   figures (a sixth column, about 170px), not over the hero photo */
+@media (min-width: 1024px) {
+  .stats { position: relative; }
+  .stats-grid { grid-template-columns: repeat(5, 1fr) 170px; }
+  .stats-grid > div:last-child { padding-right: 32px; }
+  .stats-developer {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: flex-end;
+    max-width: calc(var(--content) + var(--gutter) * 2);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+    pointer-events: none;
+  }
+  .stats-developer img { width: 132px; height: auto; }
+  .hero-developer { display: none; }
+}
+
+/* Desktop: a lighter shade so the right of the photo stays bright, as in the
+   Figma. Shading from the left and the bottom sits behind the heading and
+   buttons (white text 5:1 or more on the panel photo), and a band at the top
+   keeps the menu legible. */
+@media (min-width: 1024px) {
+  .hero-shade {
+    background:
+      linear-gradient(90deg, rgba(20, 18, 15, 0.62) 0%, rgba(20, 18, 15, 0.42) 38%, rgba(20, 18, 15, 0.1) 58%, rgba(20, 18, 15, 0) 72%),
+      linear-gradient(180deg, rgba(20, 24, 30, 0.4) 0%, rgba(20, 24, 30, 0) 20%, rgba(20, 18, 15, 0) 45%, rgba(20, 18, 15, 0.45) 100%);
+  }
+}
 
 @media (max-width: 1023px) {
   .stats { margin-inline: 0; }

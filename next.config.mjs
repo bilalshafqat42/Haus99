@@ -77,6 +77,10 @@ const nextConfig = {
     // format per URL also lets Cloudflare cache /_next/image safely (its
     // cache ignores the Accept header a second format would depend on).
     formats: ["image/webp"],
+    // 75 for logos and small images, 90 for the photos (hero, renders,
+    // residences, amenities): fine detail such as window frames showed
+    // compression blocks at 75 on high-resolution screens.
+    qualities: [75, 90],
     // Next's defaults plus 1440, 2560 and 2880: a full-width image on a 1440px
     // retina laptop picks 2880 instead of jumping to 3840 (about 40% fewer pixels).
     deviceSizes: [640, 750, 828, 1080, 1200, 1440, 1920, 2048, 2560, 2880, 3840],
