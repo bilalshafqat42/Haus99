@@ -68,6 +68,13 @@ export const project = {
   ],
 };
 
+// Each type's own render where there is one; the rest share the bedroom render
+const RESIDENCE_IMAGES = {
+  Studio: "/images/residence-studio.webp",
+  "1 Bedroom": "/images/residence-1br.webp",
+  "2 Bedroom": "/images/residence-2br.webp",
+};
+
 export const residences = {
   eyebrow: "The residences",
   title: "A home for every chapter",
@@ -86,7 +93,7 @@ export const residences = {
     { name: "3 Bedroom Duplex", kind: "Duplex", price: "Price on request", size: "Size TBC" },
     { name: "3 Bedroom", kind: "Townhouse", price: "Price on request", size: "Size TBC" },
     { name: "4 Bedroom", kind: "Townhouse", price: "Price on request", size: "3,263 sq ft" },
-  ].map((item) => ({ ...item, image: "/images/residence-bedroom.jpg" })),
+  ].map((item) => ({ ...item, image: RESIDENCE_IMAGES[item.name] ?? "/images/residence-bedroom.jpg" })),
 };
 
 export const paymentPlan = {
