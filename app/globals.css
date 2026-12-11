@@ -434,27 +434,33 @@ main:focus { outline: none; }
 /* Intro                                                              */
 /* ------------------------------------------------------------------ */
 .intro {
+  --intro-h-width: clamp(360px, 63vw, 920px);
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  /* Always tall enough to show the whole monogram, with room around it */
+  min-height: calc(var(--intro-h-width) * 1283 / 1600 + 2 * clamp(24px, 4vw, 58px));
   padding-block: var(--section-y);
   text-align: center;
   background: var(--white);
 }
 /* The large 9H monogram behind the text, as in the Figma (from
    public/h-banner.jpg, re-cut as a transparent sand-coloured shape so it
-   reads on every screen) */
+   reads on every screen), centred behind the copy and never cropped */
 .intro::before {
   content: "";
   position: absolute;
   z-index: -1;
-  top: clamp(24px, 4vw, 58px);
+  top: 50%;
   left: 50%;
-  width: clamp(380px, 63vw, 920px);
-  aspect-ratio: 1600 / 1333;
-  transform: translateX(-50%);
+  width: var(--intro-h-width);
+  aspect-ratio: 1600 / 1283;
+  transform: translate(-50%, -50%);
   background: url("/images/intro-monogram.webp") center / contain no-repeat;
-  opacity: 0.55;
+  opacity: 0.6;
   pointer-events: none;
 }
 .intro .monogram { margin-inline: auto; margin-bottom: 22px; }

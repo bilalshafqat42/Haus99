@@ -66,9 +66,12 @@ export const SECTIONS = [
     label: "Introduction",
     group: "homepage",
     fields: [
-      text("title", "Heading", intro.title),
+      // New keys for the Figma redesign (was title/text): copy saved for the
+      // old long heading no longer applies, and the panel shows these fields
+      // filled with the new copy.
+      text("heading", "Heading", intro.title),
       text("eyebrow", "Small heading", intro.eyebrow),
-      long("text", "Text (a blank line starts a new paragraph)", intro.text),
+      long("body", "Text (a blank line starts a new paragraph)", intro.text),
     ],
   },
   {
@@ -322,7 +325,7 @@ export function buildSiteContent(panel = {}) {
     nav: v.navigation.items.filter(isLink),
     hero: { ...hero, ...v.hero, tags: v.hero.tags.map((t) => t.label).filter(Boolean) },
     stats: v.stats.items.filter((s) => s.value && s.label),
-    intro: { ...intro, ...v.intro },
+    intro: { ...intro, title: v.intro.heading, eyebrow: v.intro.eyebrow, text: v.intro.body },
     project: { ...project, ...v.project },
     collection: { ...collection, ...v.collection, paragraphs: v.collection.paragraphs.map((p) => p.text).filter(Boolean) },
     residences: {
