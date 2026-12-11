@@ -350,7 +350,14 @@ main:focus { outline: none; }
 /* ------------------------------------------------------------------ */
 /* Stats                                                              */
 /* ------------------------------------------------------------------ */
-.stats { background: var(--green-stats); color: var(--white); margin-top: 0 !important; }
+/* Green leather texture (public/images/green-leather.webp, made from
+   public/green-leather.jpg at 2560px, 105 KB), over the plain green so the
+   band is never empty while it loads */
+.stats {
+  background: var(--green-stats) url("/images/green-leather.webp") center / cover no-repeat;
+  color: var(--white);
+  margin-top: 0 !important;
+}
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);

@@ -95,9 +95,16 @@ export default function Carousel({
     let drag = null;
     let suppressClick = false;
     let restoreTimer = 0;
+    let settle = null;
 
+    // Snapping back on, and any pending "settle finished" listener removed.
+    // A listener left behind (a drag that ended where it already was, such
+    // as past the last slide, never fires scrollend) used to fire during the
+    // next drag, turn snapping on mid-drag and pin the track to one slide.
     const restoreSnap = () => {
       clearTimeout(restoreTimer);
+      if (settle) track.removeEventListener("scrollend", settle);
+      settle = null;
       track.style.scrollSnapType = "";
     };
 
@@ -140,11 +147,16 @@ export default function Carousel({
       const index = moveRight ? Math.ceil(position) : Math.floor(position);
       // A short drag goes back to where it started
       const target = delta < size * 0.15 ? left : Math.max(0, Math.min(max, index * size));
+      // Already there (for example a drag past either end): nothing to animate
+      if (Math.abs(target - track.scrollLeft) < 1) {
+        restoreSnap();
+        return;
+      }
       track.scrollTo({ left: target, behavior: reducedMotion() ? "auto" : "smooth" });
       // Turn snapping back on once the settle animation has finished
-      const done = () => restoreSnap();
-      track.addEventListener("scrollend", done, { once: true });
-      restoreTimer = setTimeout(done, 700);
+      settle = restoreSnap;
+      track.addEventListener("scrollend", settle, { once: true });
+      restoreTimer = setTimeout(restoreSnap, 1000);
     };
 
     const onClick = (e) => {
@@ -163,7 +175,7 @@ export default function Carousel({
     track.addEventListener("click", onClick, true);
     track.addEventListener("dragstart", onDragStart);
     return () => {
-      clearTimeout(restoreTimer);
+      restoreSnap();
       track.removeEventListener("pointerdown", onDown);
       track.removeEventListener("pointermove", onMove);
       track.removeEventListener("pointerup", onUp);

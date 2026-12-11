@@ -68,15 +68,10 @@ function siteUrlIsStaging() {
 const nextConfig = {
   images: {
     remotePatterns: imageHosts.map((hostname) => ({ protocol: "https", hostname })),
-    // WebP only (11 December 2026 audit). AVIF was smaller but takes about
-    // three times longer to encode, and the Render server encodes every size
-    // again after each deploy or restart (its image cache is on a disk that
-    // is wiped). On a cold server the hero took about 7 seconds for one
-    // phone visitor, and a few visitors at once stalled the server until
-    // Render restarted it. Every current browser supports WebP, and one
-    // format per URL also lets Cloudflare cache /_next/image safely (its
-    // cache ignores the Accept header a second format would depend on).
-    formats: ["image/webp"],
+    // Resized and cached by Cloudflare, not the Render server: see
+    // app/image-loader.js. Cloudflare chooses AVIF, WebP or JPEG per browser.
+    loader: "custom",
+    loaderFile: "./app/image-loader.js",
     // 75 for logos and small images, 90 for the photos (hero, renders,
     // residences, amenities): fine detail such as window frames showed
     // compression blocks at 75 on high-resolution screens.
