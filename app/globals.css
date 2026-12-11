@@ -30,9 +30,11 @@
   --frame: clamp(8px, 1.67vw, 24px);
   /* One content width for every section, so all left and right edges line
      up with the header logo and its Register button */
-  /* The content width, matched to the Figma desktop frame: at 1440px the
-     content starts 102px inside the 1392px hero frame */
-  --content: 1188px;
+  /* The content width, in the Figma desktop frame's proportion: 102px inside
+     each side of the 1392px frame at 1440px (1188px of content, 85.34% of the
+     frame). Wider screens keep that proportion, up to 1600px; narrower ones
+     are limited by the screen and the gutter as before. */
+  --content: min(1600px, max(1188px, calc((100vw - 2 * var(--frame)) * 0.8534)));
   --gutter: clamp(20px, 5vw, 40px);
   --section-y: clamp(72px, 9vw, 128px);
   --header-h: 96px;
@@ -390,6 +392,14 @@ main:focus { outline: none; }
   }
   .stats-developer img { width: 132px; height: auto; }
   .hero-developer { display: none; }
+}
+
+/* Desktop, as in the Figma: the hero photo and the key figures band fill the
+   screen together, with the hero's buttons close to the bottom of the photo */
+@media (min-width: 1024px) {
+  .hero-stack { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
+  .hero-stack .hero { flex: 1 0 auto; min-height: 560px; }
+  .hero-content { padding-bottom: 32px; }
 }
 
 /* Desktop: a lighter shade so the right of the photo stays bright, as in the

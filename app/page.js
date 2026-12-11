@@ -91,7 +91,8 @@ export default async function Home() {
       <StructuredData site={site} intro={intro} />
       <Header nav={nav} />
       <main id="main" tabIndex={-1}>
-        {/* Hero */}
+        {/* Hero and key figures: on desktop they fill the screen together */}
+        <div className="hero-stack">
         <section className="frame hero">
           <Image src={hero.image} alt="HAUS 99 exterior at dusk" fill preload fetchPriority="high" quality={90} sizes="100vw" className="hero-image" />
           <div className="hero-shade" aria-hidden="true" />
@@ -133,6 +134,7 @@ export default async function Home() {
             <HausenLogo src={developers.hausenLogoLight} width={132} />
           </div>
         </section>
+        </div>
 
         {/* Intro */}
         <section className="intro">
