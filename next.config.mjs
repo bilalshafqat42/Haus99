@@ -72,10 +72,12 @@ const nextConfig = {
     // app/image-loader.js. Cloudflare chooses AVIF, WebP or JPEG per browser.
     loader: "custom",
     loaderFile: "./app/image-loader.js",
-    // 75 for logos and small images, 90 for the photos (hero, renders,
-    // residences, amenities): fine detail such as window frames showed
-    // compression blocks at 75 on high-resolution screens.
-    qualities: [75, 90],
+    // 75 for logos and small images, 80 for the photos (hero, renders,
+    // residences, amenities): window frames showed compression blocks at 75
+    // on high-resolution screens; 80 shows none and, unlike 90, lets
+    // Cloudflare send WebP/AVIF rather than JPEG at large widths (hero
+    // 240 KB down to 140 KB at 2880px).
+    qualities: [75, 80],
     // Next's defaults plus 1440, 2560 and 2880: a full-width image on a 1440px
     // retina laptop picks 2880 instead of jumping to 3840 (about 40% fewer pixels).
     deviceSizes: [640, 750, 828, 1080, 1200, 1440, 1920, 2048, 2560, 2880, 3840],

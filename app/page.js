@@ -93,7 +93,7 @@ export default async function Home() {
         {/* Hero and key figures: on desktop they fill the screen together */}
         <div className="hero-stack">
         <section className="frame hero">
-          <Image src={hero.image} alt="HAUS 99 exterior at dusk" fill preload fetchPriority="high" quality={90} sizes="100vw" className="hero-image" />
+          <Image src={hero.image} alt="HAUS 99 exterior at dusk" fill preload fetchPriority="high" quality={80} sizes="100vw" className="hero-image" />
           <div className="hero-shade" aria-hidden="true" />
           <div className="container hero-content">
             <h1 className="display hero-title">{hero.title}</h1>
@@ -161,7 +161,7 @@ export default async function Home() {
           <Carousel label="Project renders" className="carousel-wide">
             {project.slides.filter((s) => s.image).map((s, i) => (
               <figure key={`${i}-${s.caption}`} className="render">
-                <Image src={s.image} alt="" fill quality={90} sizes="(max-width: 767px) 86vw, min(82vw, 1141px)" />
+                <Image src={s.image} alt="" fill quality={80} sizes="(max-width: 767px) 86vw, min(82vw, 1141px)" />
                 <figcaption>
                   <span>{pad(i + 1)}</span>
                   {s.caption}
@@ -193,7 +193,7 @@ export default async function Home() {
           >
             {residences.items.map((r, i) => (
               <article key={`${i}-${r.name}`} className="residence-card">
-                <Image src={r.image} alt="" fill quality={90} sizes="(max-width: 640px) 80vw, (max-width: 1023px) 30vw, 34vw" />
+                <Image src={r.image} alt="" fill quality={80} sizes="(max-width: 640px) 80vw, (max-width: 1023px) 30vw, 34vw" />
                 <div className="residence-card-top">
                   <span>{pad(i + 1)}</span>
                   <span>{r.kind}</span>
@@ -248,7 +248,7 @@ export default async function Home() {
             {amenities.items.map((a, i) => (
               <article key={`${i}-${a.title}`} className="amenity">
                 <div className="amenity-image">
-                  {a.image && <Image src={a.image} alt={a.title} fill quality={90} sizes="(max-width: 640px) 80vw, 460px" />}
+                  {a.image && <Image src={a.image} alt={a.title} fill quality={80} sizes="(max-width: 640px) 80vw, 460px" />}
                 </div>
                 <h3 className="display">
                   <span>{pad(i + 1)}</span>
