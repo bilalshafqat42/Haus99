@@ -155,7 +155,8 @@ async function sendToPanel({ name, email, mobile, utm, ip }) {
       lastName: rest.join(" "),
       email,
       phone: mobile,
-      // The form states that sending is agreeing to be contacted.
+      // TO CONFIRM with Legal (UAE PDPL): the consent line was removed from the
+      // form to match the Figma, but this still records consent as given.
       consent: true,
       ...utm,
     }),

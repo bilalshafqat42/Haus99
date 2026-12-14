@@ -110,7 +110,6 @@ export default function EnquiryForm({ site }) {
       onSubmit={onSubmit}
       onInput={onFieldInput}
       noValidate
-      aria-describedby="enquiry-consent"
     >
       <p className="form-errors" role="alert">
         {invalid.length > 0 &&
@@ -169,10 +168,6 @@ export default function EnquiryForm({ site }) {
         {status === "sending" ? "Sending" : "Send"}
       </button>
 
-      <p className="form-consent" id="enquiry-consent">
-        By sending, you agree to be contacted about HAUS 99 and to our{" "}
-        {site.privacyHref && site.privacyHref !== "#" ? <a href={site.privacyHref}>privacy policy</a> : "privacy policy"}.
-      </p>
       <p className={`form-status is-${status}`} role="status" aria-live="polite">
         {message}
       </p>
