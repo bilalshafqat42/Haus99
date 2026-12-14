@@ -346,7 +346,13 @@ export function buildSiteContent(panel = {}) {
       ...v.location,
       distances: v.location.distances.filter((d) => d.place).map((d) => ({ ...d, coords: coordsFor(d.place), icon: iconFor(d.place) })),
     },
-    developers: { ...developers, ...v.developers, title: v.developers.heading, hausen: v.developers.hausenAbout },
+    developers: {
+      ...developers,
+      ...v.developers,
+      title: v.developers.heading,
+      // Saved panel copy says 2015; the Figma says 2009
+      hausen: v.developers.hausenAbout.replace("Established in 2015", "Established in 2009"),
+    },
     enquiry: { ...enquiry, ...v.enquiry, title: v.enquiry.heading },
     // "The collection" (the intro, #collection) leads the list, as in the Figma, even when saved panel copy predates it
     footer: {
