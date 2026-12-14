@@ -1,0 +1,58 @@
+/* Beside the chat launcher: same size and finish, one gap to its left */
+.h99-top-button {
+  --float-size: 56px;
+  --float-edge: 24px;
+  --float-gap: 16px;
+  position: fixed;
+  right: calc(var(--float-edge) + var(--float-size) + var(--float-gap));
+  bottom: var(--float-edge);
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  width: var(--float-size);
+  height: var(--float-size);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 50%;
+  background: rgba(31, 27, 24, 0.72);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--white);
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(31, 27, 24, 0.22);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity 0.25s, visibility 0.25s, transform 0.25s, background-color 0.2s;
+}
+.h99-top-button[data-visible="true"] { opacity: 1; visibility: visible; transform: none; }
+.h99-top-button:hover { background: rgba(31, 27, 24, 0.88); }
+
+@media (max-width: 599px) {
+  .h99-top-button { --float-size: 50px; --float-edge: 16px; --float-gap: 12px; }
+}
+
+.h99-top-label {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  padding: 7px 12px 6px;
+  background: var(--ink);
+  color: var(--white);
+  font-family: var(--cta);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+}
+@media (hover: hover) {
+  .h99-top-button:hover .h99-top-label { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .h99-top-button, .h99-top-label { transition-duration: 0.01ms; }
+}

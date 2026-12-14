@@ -12,86 +12,24 @@
  * slows casual abuse. Before launch, add bot protection at the edge
  * (for example Cloudflare Turnstile or the host's rate limiting).
  */
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const PHONE_CHARS = /^\+?[0-9 ()-]{7,20}$/;
-const FALLBACK = "Please call 800 REFINE (733463) or email sales@refinedubai.com.";
+import {
+  EMAIL,
+  FALLBACK,
+  clientIp,
+  createRateLimiter,
+  readLeadJson,
+  sendLeadToPanel,
+  utmFrom,
+  validPhone,
+} from "../_lib/leads";
 
-const WINDOW_MS = 10 * 60 * 1000;
-const MAX_PER_WINDOW = 5;
-const MAX_TRACKED = 5000;
-const MAX_BODY_BYTES = 8 * 1024; // the real form sends well under 1 KB
-const hits = new Map();
-
-function rateLimited(ip) {
-  const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
-  recent.push(now);
-  hits.delete(ip); // re-inserted last, so the Map stays in order of last use
-  hits.set(ip, recent);
-  if (hits.size > MAX_TRACKED) {
-    // Drop the least recently seen addresses rather than everyone's history
-    for (const key of hits.keys()) {
-      if (hits.size <= MAX_TRACKED * 0.9) break;
-      hits.delete(key);
-    }
-  }
-  return recent.length > MAX_PER_WINDOW;
-}
-
-// The body as JSON, refusing anything over MAX_BODY_BYTES before reading it all
-async function readJson(request) {
-  const declared = Number(request.headers.get("content-length"));
-  if (declared > MAX_BODY_BYTES) return { tooLarge: true };
-  const reader = request.body?.getReader();
-  if (!reader) return { body: null };
-  const chunks = [];
-  let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > MAX_BODY_BYTES) {
-      await reader.cancel().catch(() => {});
-      return { tooLarge: true };
-    }
-    chunks.push(value);
-  }
-  try {
-    return { body: JSON.parse(Buffer.concat(chunks).toString("utf8")) };
-  } catch {
-    return { body: null };
-  }
-}
-
-/*
- * The visitor's address for the rate limit. Render sits behind Cloudflare,
- * which sets CF-Connecting-IP itself (a visitor cannot fake it). The first
- * X-Forwarded-For entry can be typed by the visitor, so it is not trusted;
- * the last one, added by the proxy, is the fallback.
- */
-function clientIp(headers) {
-  const cf = headers.get("cf-connecting-ip")?.trim();
-  if (cf) return cf;
-  const forwarded = headers.get("x-forwarded-for")?.split(",").map((part) => part.trim()).filter(Boolean);
-  return forwarded?.at(-1) || "unknown";
-}
+const rateLimited = createRateLimiter();
 
 export async function POST(request) {
   const ip = clientIp(request.headers);
 
-  // JSON only (13 November 2026 audit). A plain form or text/plain post
-  // needs no CORS preflight, so any other website could make its visitors'
-  // browsers submit enquiries here; the form itself always sends JSON.
-  const contentType = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
-  if (contentType !== "application/json") {
-    return Response.json({ error: "Invalid request." }, { status: 415 });
-  }
-
-  const { body, tooLarge } = await readJson(request);
-  if (tooLarge) return Response.json({ error: "Invalid request." }, { status: 413 });
-  if (!body || typeof body !== "object" || Array.isArray(body)) {
-    return Response.json({ error: "Invalid request." }, { status: 400 });
-  }
+  const { body, response } = await readLeadJson(request);
+  if (response) return response;
 
   // Spam trap filled: answer as if accepted, forward nothing
   if (body.h99_trap) return Response.json({ ok: true });
@@ -99,9 +37,8 @@ export async function POST(request) {
   const name = String(body.name ?? "").trim().slice(0, 120);
   const email = String(body.email ?? "").trim().slice(0, 200);
   const mobile = String(body.mobile ?? "").trim().slice(0, 30);
-  const digits = mobile.replace(/\D/g, "").length;
 
-  if (name.length < 2 || !EMAIL.test(email) || !PHONE_CHARS.test(mobile) || digits < 7 || digits > 15) {
+  if (name.length < 2 || !EMAIL.test(email) || !validPhone(mobile)) {
     return Response.json({ error: "Please check your name, email and mobile number." }, { status: 422 });
   }
 
@@ -112,10 +49,7 @@ export async function POST(request) {
   }
 
   // UTM tags from the page address, when the form passes them on.
-  const utm = {};
-  for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"]) {
-    if (typeof body[key] === "string" && body[key].trim()) utm[key] = body[key].trim().slice(0, 200);
-  }
+  const utm = utmFrom(body);
 
   const sent = await sendToPanel({ name, email, mobile, utm, ip }) ?? (await sendToWebhook({ name, email, mobile }));
   if (sent === null) {
@@ -128,27 +62,14 @@ export async function POST(request) {
 }
 
 /*
- * To the Refine Admin panel's Leads page (POST /api/v1/leads), with the
- * same site key the site reads its content with. The panel stores the
- * enquiry and then routes it (email, CRM webhook) as set in Website
- * Settings. Returns null when the panel is not configured, so the webhook
- * below can be used instead; true or false otherwise.
+ * To the Refine Admin panel's Leads page (see sendLeadToPanel). Returns null
+ * when the panel is not configured, so the webhook below can be used
+ * instead; true or false otherwise.
  */
-async function sendToPanel({ name, email, mobile, utm, ip }) {
-  const baseUrl = process.env.CONTENT_API_URL?.trim();
-  const token = process.env.CONTENT_API_TOKEN?.trim();
-  if (!baseUrl || !token) return null;
-
+function sendToPanel({ name, email, mobile, utm, ip }) {
   const [firstName, ...rest] = name.split(/\s+/);
-  const res = await fetch(`${baseUrl.replace(/\/+$/, "")}/api/v1/leads`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-      // The visitor's address, for the panel's per-visitor limit.
-      ...(ip !== "unknown" ? { "X-Client-IP": ip } : {}),
-    },
-    body: JSON.stringify({
+  return sendLeadToPanel(
+    {
       source: "register-interest",
       formSource: "haus99-website",
       firstName,
@@ -159,12 +80,9 @@ async function sendToPanel({ name, email, mobile, utm, ip }) {
       // form to match the Figma, but this still records consent as given.
       consent: true,
       ...utm,
-    }),
-    signal: AbortSignal.timeout(8000),
-  }).catch(() => null);
-
-  if (!res?.ok) console.error("Panel lead submission failed:", res?.status ?? "no response");
-  return Boolean(res?.ok);
+    },
+    ip,
+  );
 }
 
 // The older route: a CRM or automation webhook, if one is set instead.

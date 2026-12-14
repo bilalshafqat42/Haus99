@@ -2,6 +2,8 @@ import Image from "next/image";
 import Header from "./components/Header";
 import Carousel from "./components/Carousel";
 import EnquiryForm from "./components/EnquiryForm";
+import BackToTop from "./components/BackToTop";
+import Chat from "./components/chat/Chat";
 import LocationExplorer from "./components/LocationExplorer";
 import { getSiteUrl } from "./site-url";
 import { getSiteContent } from "./panel/content-api";
@@ -303,6 +305,9 @@ export default async function Home() {
           </div>
         </section>
       </main>
+
+      <BackToTop />
+      <Chat residences={residences.items.map(({ name, kind }) => ({ name, kind }))} phoneHref={site.phoneHref} />
 
       <footer className="frame paper footer">
         <div className="container">
