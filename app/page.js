@@ -143,7 +143,10 @@ export default async function Home() {
             {intro.eyebrow && <p className="intro-eyebrow">{intro.eyebrow}</p>}
             <div className="intro-text">
               {intro.text.split(/\n\s*\n/).map((para) => para.trim()).filter(Boolean).map((para, i) => (
-                <p key={i}>{para}</p>
+                <p key={i}>
+                  {/* Hyphenated words (four-bedroom) stay on one line, as in the design */}
+                  {para.split(/(\S+-\S+)/).map((part, j) => (j % 2 ? <span key={j} className="nowrap">{part}</span> : part))}
+                </p>
               ))}
             </div>
           </div>
@@ -241,7 +244,6 @@ export default async function Home() {
             className="carousel-amenities"
             controls="top"
             progress
-            footnote={amenities.footnote}
           >
             {amenities.items.map((a, i) => (
               <article key={`${i}-${a.title}`} className="amenity">

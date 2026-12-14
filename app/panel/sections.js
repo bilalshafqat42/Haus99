@@ -138,7 +138,6 @@ export const SECTIONS = [
       text("eyebrow", "Small heading", amenities.eyebrow),
       text("title", "Heading", amenities.title),
       long("text", "Text", amenities.text),
-      text("footnote", "Footnote", amenities.footnote),
       list(
         "items",
         "Amenities",
@@ -171,7 +170,7 @@ export const SECTIONS = [
     group: "homepage",
     fields: [
       text("eyebrow", "Small heading", developers.eyebrow),
-      text("title", "Heading", developers.title),
+      text("heading", "Heading", developers.title),
       long("refine", "About Refine", developers.refine),
       // Was "hausen": renamed so the copy saved with the old founding year no longer applies
       long("hausenAbout", "About Hausen", developers.hausen),
@@ -192,7 +191,7 @@ export const SECTIONS = [
     group: "homepage",
     fields: [
       text("eyebrow", "Small heading", enquiry.eyebrow),
-      text("title", "Heading", enquiry.title),
+      text("heading", "Heading", enquiry.title),
       long("text", "Text", enquiry.text),
     ],
   },
@@ -321,7 +320,14 @@ export function buildSiteContent(panel = {}) {
     hero: { ...hero, ...v.hero, tags: v.hero.tags.map((t) => t.label).filter(Boolean) },
     stats: v.stats.items.filter((s) => s.value && s.label),
     intro: { ...intro, title: v.intro.heading, eyebrow: v.intro.eyebrow, text: v.intro.body },
-    project: { ...project, ...v.project },
+    project: {
+      ...project,
+      ...v.project,
+      // Saved panel copies still carry slide 1's old caption; the Figma's replaces it
+      slides: v.project.slides.map((s) =>
+        s.caption === "A Facade from the South Street" ? { ...s, caption: "Sweeping Glass Facades" } : s
+      ),
+    },
     residences: {
       ...residences,
       eyebrow: v.residences.eyebrow,
@@ -340,8 +346,8 @@ export function buildSiteContent(panel = {}) {
       ...v.location,
       distances: v.location.distances.filter((d) => d.place).map((d) => ({ ...d, coords: coordsFor(d.place), icon: iconFor(d.place) })),
     },
-    developers: { ...developers, ...v.developers, hausen: v.developers.hausenAbout },
-    enquiry: { ...enquiry, ...v.enquiry },
+    developers: { ...developers, ...v.developers, title: v.developers.heading, hausen: v.developers.hausenAbout },
+    enquiry: { ...enquiry, ...v.enquiry, title: v.enquiry.heading },
     // The collection section was removed, so a saved footer link to it is dropped
     footer: { ...footer, ...v.footer, explore: (v.footer.explore ?? footer.explore).filter(isLink).filter((l) => l.href !== "#collection") },
   };

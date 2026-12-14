@@ -58,9 +58,9 @@ export const intro = {
 export const project = {
   eyebrow: "The project",
   title: "Just 99. Each with more to offer.",
-  // TO CONFIRM: only slide 1's caption is in the design; 2 to 5 describe the stand-in images
+  // Slide 1's caption is from the Figma. TO CONFIRM: 2 to 5 describe the stand-in images
   slides: [
-    { image: "/images/facade-south.jpg", caption: "A Facade from the South Street" },
+    { image: "/images/facade-south.jpg", caption: "Sweeping Glass Facades" },
     { image: "/images/amenity-pool.jpg", caption: "The Rooftop Pool" },
     { image: "/images/amenity-podium.jpg", caption: "The Landscaped Podium" },
     { image: "/images/amenity-lobby.jpg", caption: "The Double-Height Lobby" },
@@ -121,7 +121,6 @@ export const amenities = {
   eyebrow: "Amenities",
   title: "An Invitation to Enjoy More",
   text: "Spanning two thoughtfully curated levels, the amenity collection extends your living space into an effortless world of leisure, wellness and quiet connection.",
-  footnote: "Basement 1 and 2: resident and visitor parking.",
   // TO CONFIRM: the design counts five amenities but only three are visible
   items: [
     { title: "Infinity Pool", text: "A rooftop pool and sun deck with the skyline beyond.", image: "/images/amenity-pool.jpg" },
@@ -154,7 +153,7 @@ export const developers = {
   hausenLogoLight: "/brand/hausen-white.png",
   refineLogo: "/brand/refine-dark.svg",
   eyebrow: "The developers",
-  title: "Vision, and the discipline to deliver it",
+  title: "Vision. Discipline. Delivery.",
   refine:
     "Delivered as Refine's turnkey project, HAUS 99 reflects a commitment to execution excellence under a single platform. Refine is a UAE-based development management company overseeing the entire real estate lifecycle, from land acquisition and feasibility through construction oversight, sales and post-handover administration.",
   hausen:
@@ -163,7 +162,7 @@ export const developers = {
 
 export const enquiry = {
   eyebrow: "Register your interest",
-  title: "Speak to the HAUS 99 sales team",
+  title: "Speak to the sales team",
   text: "Leave your details and we will call you back with availability, the full price list and the floor-plan set.",
 };
 

@@ -994,3 +994,82 @@ button.distance-row[aria-pressed="true"] .distance-icon { background: var(--gold
 .not-found .body { margin: 0; }
 .not-found .wordmark { font-size: 34px; margin-bottom: 12px; }
 .not-found h1 { font-size: clamp(26px, 6vw, 36px); margin: 0; }
+
+/* ------------------------------------------------------------------ */
+.nowrap { white-space: nowrap; }
+
+/* Desktop, measured from Marketing's full-page Figma export (1440px)  */
+/* Everything below the hero; phones and tablets are unchanged.        */
+/* ------------------------------------------------------------------ */
+@media (min-width: 1024px) {
+  /* Below the hero the design's column is narrower: 1076px of the 1392px
+     frame at 1440px, so content starts at x=182 rather than the header's 126 */
+  .intro, .project, .residences, .amenities, .location, .developers, .register, .footer {
+    --content: min(1450px, max(900px, calc((100vw - 2 * var(--frame)) * 0.773)));
+  }
+
+  /* Section headings: a little smaller and tighter, as in the design */
+  .section-head .h2, .developers .h2, .register .h2 { font-size: clamp(30px, 2.5vw, 44px); letter-spacing: -0.03em; }
+  .amenities .section-head .h2, .developers .h2, .register .h2 { font-size: clamp(36px, 3.08vw, 54px); }
+
+  /* Intro */
+  .intro .monogram { width: 80px; }
+  .intro-text { max-width: 602px; letter-spacing: 0.01em; line-height: 1.6; text-wrap: pretty; }
+
+  /* Project */
+  .project .section-head { padding-top: calc(var(--section-y) - 31px); padding-bottom: 86px; }
+  .render { aspect-ratio: 1141 / 759; }
+
+  /* Residences */
+  .residences { padding-top: calc(var(--section-y) - 30px); padding-bottom: calc(var(--section-y) + 39px); }
+  /* The text runs the full width, under the counter and arrows */
+  .residences .section-head .body { max-width: 1050px; }
+  .residences .carousel-bar { position: relative; display: block; }
+  .residences .carousel-controls { position: absolute; top: 0; right: var(--gutter); }
+  .residences .section-head .text-link { margin-top: 62px; }
+  .residences .carousel-bar { margin-bottom: 96px; }
+  /* Three cards and a sliver (about 21px) of the fourth, from x=182 to the frame edge */
+  .carousel-cards .carousel-track { grid-auto-columns: calc((var(--cw) + (100cqw - var(--cw)) / 2 - 3 * 26px) / 3.056); }
+  .residence-card { padding: 46px 44px 14px; }
+  .residence-card h3 { margin-top: 56px; }
+  .residence-card-foot { padding-top: 16px; }
+  .residence-card::after { background: linear-gradient(180deg, rgba(60, 42, 28, 0.18), rgba(60, 42, 28, 0.05) 40%, rgba(40, 30, 22, 0.4)); }
+
+  /* Payment plan: the steps table keeps the wider measure (right edge at 1314),
+     the left column starts on the narrower content edge */
+  .payment { padding-top: calc(var(--section-y) + 14px); padding-bottom: calc(var(--section-y) + 16px); }
+  .payment .split { grid-template-columns: 1fr 514px; gap: 0; }
+  .payment .split > :first-child { padding-left: calc((var(--content) - min(1450px, max(900px, calc((100vw - 2 * var(--frame)) * 0.773)))) / 2); }
+  .payment-figure { font-size: clamp(52px, 4.4vw, 66px); letter-spacing: -0.03em; }
+  .payment-steps li { grid-template-columns: 22px 1fr auto; padding: 19.5px 0; }
+
+  /* Amenities */
+  .amenities .section-head { padding-top: calc(var(--section-y) - 34px); }
+  .amenities { padding-bottom: calc(var(--section-y) + 57px); }
+  .amenities .monogram { width: 54px; }
+  .amenities .carousel-progress { margin-top: 76px; }
+  /* 456px cards at 1440: two and a bit more than half, out to the frame edge */
+  .amenities .carousel-amenities .carousel-track {
+    grid-auto-columns: calc((min(var(--content), 100cqw - 2 * var(--gutter)) + (100cqw - min(var(--content), 100cqw - 2 * var(--gutter))) / 2 - 2 * 12px) / 2.65);
+  }
+
+  /* Location: card near the top of the map, list without icons */
+  .location { align-items: flex-start; padding-top: 110px; }
+  .distance-icon { display: none; }
+
+  /* Developers */
+  .developers { padding-top: calc(var(--section-y) + 50px); padding-bottom: calc(var(--section-y) + 48px); }
+  .developers-head { margin-bottom: 74px; }
+  .developer-logo { margin: 65px 0 50px; }
+  .developers-grid > div:last-child .developer-logo img { width: 156px; }
+  .developers .body { max-width: 470px; }
+
+  /* Register */
+  .register { padding-block: 112px 100px; }
+  .enquiry-form .btn { width: 130px; }
+
+  /* Footer */
+  .footer-grid { grid-template-columns: 34fr 19.2fr 30.9fr 15.9fr; column-gap: 0; }
+  .footer-partners { border-bottom-color: rgba(31, 27, 24, 0.12); }
+  .footer-partners > div:first-child img { width: 116px; }
+}
