@@ -10,6 +10,7 @@
  * refuses a lead without it.
  */
 import {
+  chatDemoMode,
   EMAIL,
   FALLBACK,
   clientIp,
@@ -71,6 +72,10 @@ export async function POST(request) {
   }
 
   const reference = newLeadReference();
+  if (chatDemoMode()) {
+    console.info("Chat demo mode: lead not forwarded", reference);
+    return Response.json({ success: true, reference, demo: true });
+  }
   const sent = await sendLeadToPanel(
     {
       source: "chat-widget",

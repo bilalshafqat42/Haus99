@@ -10,6 +10,9 @@ export const HEADER_SUBTITLE = "by Refine";
 // Set in Render. Without a WhatsApp number the chat offers calls only.
 export const WHATSAPP_NUMBER = (process.env.NEXT_PUBLIC_HAUS99_WHATSAPP_NUMBER || "").replace(/\D/g, "");
 export const CALL_NUMBER_OVERRIDE = process.env.NEXT_PUBLIC_HAUS99_CALL_NUMBER || "";
+// Staging demo only (the lead API answers demo: true): a dummy number so the
+// WhatsApp button can be shown before the real one is set
+export const DEMO_WHATSAPP_NUMBER = "971500000000";
 
 /*
  * The country picker beside the phone field (a native select, in place of

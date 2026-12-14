@@ -20,6 +20,7 @@ import {
   TEASER,
   TYPING_MS,
   WHATSAPP_NUMBER,
+  DEMO_WHATSAPP_NUMBER,
   createWhatsAppLink,
   fillTemplate,
   findLabel,
@@ -117,6 +118,8 @@ export default function Chat({ residences = [], phoneHref = "" }) {
   const [fieldError, setFieldError] = useState("");
   const [submissionError, setSubmissionError] = useState("");
   const [reference, setReference] = useState("");
+  // Staging demo: nothing was sent (see app/api/_lib/leads.js chatDemoMode)
+  const [demo, setDemo] = useState(false);
   const [closeVariant, setCloseVariant] = useState("");
   const [slotState, setSlotState] = useState("idle");
   const [confirmedSlot, setConfirmedSlot] = useState("");
@@ -174,6 +177,7 @@ export default function Chat({ residences = [], phoneHref = "" }) {
     setFieldError("");
     setSubmissionError("");
     setReference("");
+    setDemo(false);
     setCloseVariant("");
     setSlotState("idle");
     setConfirmedSlot("");
@@ -310,6 +314,7 @@ export default function Chat({ residences = [], phoneHref = "" }) {
         if (!response.ok || !result?.success) throw new Error(result?.message || STRINGS.errorFallback);
 
         setReference(result.reference ?? "");
+        setDemo(Boolean(result.demo));
         setCloseVariant(getCloseVariant(finalLead.searchStage, isWithinBusinessHours()));
         setSlotDay(nextWorkingDayLabel());
         setSlotState("idle");
@@ -397,11 +402,12 @@ export default function Chat({ residences = [], phoneHref = "" }) {
 
   const unitTypeLabel = findLabel(unitTypes, lead.unitType);
   const whatsappHref = useMemo(() => {
-    if (!WHATSAPP_NUMBER || !closeVariant) return "";
+    const number = WHATSAPP_NUMBER || (demo ? DEMO_WHATSAPP_NUMBER : "");
+    if (!number || !closeVariant) return "";
     const nurture = closeVariant === "nurture";
     const templateKey = `${nurture ? "nurture" : "hot"}${isBroker ? "_broker" : ""}`;
-    return createWhatsAppLink({ number: WHATSAPP_NUMBER, templateKey, lead: { firstName: lead.firstName, unitTypeLabel, company: lead.company } });
-  }, [closeVariant, isBroker, lead.firstName, lead.company, unitTypeLabel]);
+    return createWhatsAppLink({ number, templateKey, lead: { firstName: lead.firstName, unitTypeLabel, company: lead.company } });
+  }, [closeVariant, isBroker, lead.firstName, lead.company, unitTypeLabel, demo]);
 
   const callLink = (key, where) =>
     callHref ? (
@@ -489,6 +495,7 @@ export default function Chat({ residences = [], phoneHref = "" }) {
           {STRINGS.referenceLabel} <strong>{reference}</strong>
         </p>
       )}
+      {demo && <p className="h99-chat-demo">Demo on staging: nothing was sent and the WhatsApp number is a placeholder.</p>}
 
       {isBroker && (
         <div className="h99-chat-broker-links">

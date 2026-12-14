@@ -6,6 +6,18 @@
  * `_lib` is a private folder: Next.js does not turn it into a route.
  */
 
+import { isStagingSite } from "../../staging";
+
+/*
+ * Chat demo mode: on staging the chat's leads and call-back bookings are
+ * answered with a demo reference and sent nowhere, so the flow can be shown
+ * end to end without fake leads reaching Sales. Set CHAT_LEADS_LIVE=1 in
+ * Render to send staging chat leads to the panel. Never on the live site.
+ */
+export function chatDemoMode() {
+  return isStagingSite() && process.env.CHAT_LEADS_LIVE !== "1";
+}
+
 export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export const PHONE_CHARS = /^\+?[0-9 ()-]{7,20}$/;
 export const FALLBACK = "Please call 800 REFINE (733463) or email sales@refinedubai.com.";

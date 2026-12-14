@@ -7,6 +7,7 @@
  * sent an enquiry is not blocked from booking.
  */
 import {
+  chatDemoMode,
   EMAIL,
   FALLBACK,
   clientIp,
@@ -41,6 +42,11 @@ export async function POST(request) {
 
   if (rateLimited(ip)) {
     return Response.json({ success: false, message: `Too many attempts. ${FALLBACK}` }, { status: 429 });
+  }
+
+  if (chatDemoMode()) {
+    console.info("Chat demo mode: call-back slot not forwarded", booking.reference);
+    return Response.json({ success: true, demo: true });
   }
 
   const sent = await sendLeadToPanel(

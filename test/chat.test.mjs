@@ -159,3 +159,19 @@ test("unit types come from the residences list", () => {
   const units = unitTypesFrom([{ name: "Studio", kind: "Apartment" }, { name: "3 Bedroom", kind: "Townhouse" }]);
   assert.deepEqual(units.map((u) => u.label), ["Studio", "3 Bedroom Townhouse"]);
 });
+
+test("demo mode: staging only, and off when CHAT_LEADS_LIVE=1", async () => {
+  const { chatDemoMode } = await import("../app/api/_lib/leads.js");
+  const saved = { SITE_URL: process.env.SITE_URL, CHAT_LEADS_LIVE: process.env.CHAT_LEADS_LIVE };
+  try {
+    delete process.env.CHAT_LEADS_LIVE;
+    process.env.SITE_URL = "https://haus99.refinedubai.com";
+    assert.equal(chatDemoMode(), false, "never on the live site");
+    process.env.SITE_URL = "https://stg-haus99.refinedubai.com";
+    assert.equal(chatDemoMode(), true);
+    process.env.CHAT_LEADS_LIVE = "1";
+    assert.equal(chatDemoMode(), false);
+  } finally {
+    for (const [k, v] of Object.entries(saved)) v === undefined ? delete process.env[k] : (process.env[k] = v);
+  }
+});
