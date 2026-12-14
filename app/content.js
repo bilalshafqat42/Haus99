@@ -74,6 +74,13 @@ const RESIDENCE_IMAGES = {
   "1 Bedroom": "/images/residence-1br.webp",
   "2 Bedroom": "/images/residence-2br.webp",
 };
+const SHARED_RESIDENCE_IMAGE = "/images/residence-bedroom.jpg";
+
+/** The image for a residence type: an uploaded one wins, then the type's own render, then the shared one. */
+export function residenceImage(name, image) {
+  if (image && image !== SHARED_RESIDENCE_IMAGE) return image;
+  return RESIDENCE_IMAGES[name] ?? SHARED_RESIDENCE_IMAGE;
+}
 
 export const residences = {
   eyebrow: "The residences",
@@ -93,7 +100,7 @@ export const residences = {
     { name: "3 Bedroom Duplex", kind: "Duplex", price: "Price on request", size: "Size TBC" },
     { name: "3 Bedroom", kind: "Townhouse", price: "Price on request", size: "Size TBC" },
     { name: "4 Bedroom", kind: "Townhouse", price: "Price on request", size: "3,263 sq ft" },
-  ].map((item) => ({ ...item, image: RESIDENCE_IMAGES[item.name] ?? "/images/residence-bedroom.jpg" })),
+  ].map((item) => ({ ...item, image: residenceImage(item.name) })),
 };
 
 export const paymentPlan = {

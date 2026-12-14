@@ -329,8 +329,9 @@ export function buildSiteContent(panel = {}) {
       text: v.residences.description,
       linkLabel: v.residences.linkLabel,
       linkHref: v.residences.linkHref,
-      // A residence type with no image of its own uses the shared render.
-      items: v.residences.types.map((item) => ({ ...item, image: item.image || "/images/residence-bedroom.jpg" })),
+      // An uploaded image wins; otherwise the type's own render (saved panel copies
+      // still point at the old shared render, so that counts as "no upload").
+      items: v.residences.types.map((item) => ({ ...item, image: defaults.residenceImage(item.name, item.image) })),
     },
     paymentPlan: { ...paymentPlan, eyebrow: v.paymentPlan.eyebrow, title: v.paymentPlan.title, text: v.paymentPlan.summary, steps: v.paymentPlan.instalments },
     amenities: { ...amenities, ...v.amenities },
