@@ -136,7 +136,7 @@ export default async function Home() {
         </div>
 
         {/* Intro */}
-        <section className="intro">
+        <section className="intro" id="collection">
           <div className="container container-text">
             <Monogram />
             <h2 className="display intro-title">{intro.title}</h2>

@@ -268,7 +268,7 @@ export default function Carousel({
 
   const arrows = scrollable ? (
     <div className="carousel-arrows">
-      <button type="button" onClick={() => go(-1)} disabled={!loop && atStart} aria-label={`Previous ${label}`}>
+      <button type="button" onClick={() => go(-1)} disabled={!loop && atStart} className={loop && index === 0 ? "is-dim" : undefined} aria-label={`Previous ${label}`}>
         <Arrow direction="prev" />
       </button>
       <button type="button" onClick={() => go(1)} disabled={!loop && atEnd} aria-label={`Next ${label}`}>

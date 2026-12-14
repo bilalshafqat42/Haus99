@@ -460,7 +460,8 @@ main:focus { outline: none; }
   aspect-ratio: 1600 / 1283;
   transform: translate(-50%, -50%);
   background: url("/images/intro-monogram.webp") center / contain no-repeat;
-  opacity: 0.6;
+  /* As faint as in the Figma (about #fbf9f7 on white) */
+  opacity: 0.13;
   pointer-events: none;
 }
 .intro .monogram { margin-inline: auto; margin-bottom: 22px; }
@@ -537,6 +538,8 @@ main:focus { outline: none; }
 }
 .carousel-arrows button:disabled { color: #c8beb3; cursor: default; }
 .carousel-arrows button:not(:disabled):hover { color: var(--brown); }
+/* Looping carousels: back arrow shown light on the first slide, as in the Figma, but still works */
+.carousel-arrows button.is-dim { color: #c8beb3; }
 
 .carousel-progress { margin-top: 52px; }
 .carousel-progress::before {
@@ -1056,6 +1059,8 @@ button.distance-row[aria-pressed="true"] .distance-icon { background: var(--gold
   /* Location: card near the top of the map, list without icons */
   .location { align-items: flex-start; padding-top: 110px; }
   .distance-icon { display: none; }
+  /* Slightly see-through, so the map's lines show faintly behind it */
+  .location-card { background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(2px); }
 
   /* Developers */
   .developers { padding-top: calc(var(--section-y) + 50px); padding-bottom: calc(var(--section-y) + 48px); }

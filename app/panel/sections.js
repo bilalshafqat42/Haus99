@@ -348,8 +348,15 @@ export function buildSiteContent(panel = {}) {
     },
     developers: { ...developers, ...v.developers, title: v.developers.heading, hausen: v.developers.hausenAbout },
     enquiry: { ...enquiry, ...v.enquiry, title: v.enquiry.heading },
-    // The collection section was removed, so a saved footer link to it is dropped
-    footer: { ...footer, ...v.footer, explore: (v.footer.explore ?? footer.explore).filter(isLink).filter((l) => l.href !== "#collection") },
+    // "The collection" (the intro, #collection) leads the list, as in the Figma, even when saved panel copy predates it
+    footer: {
+      ...footer,
+      ...v.footer,
+      explore: [
+        ...footer.explore.filter((l) => l.href === "#collection"),
+        ...(v.footer.explore ?? footer.explore).filter(isLink).filter((l) => l.href !== "#collection"),
+      ],
+    },
   };
 }
 

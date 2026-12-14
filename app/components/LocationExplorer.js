@@ -4,7 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import IllustrativeMap from "./IllustrativeMap";
 import { applyRoadStyle } from "./map-road-style";
 
-const TOKEN = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN;
+// The Figma shows the drawn, illustrative map, so the live Mapbox map is off.
+// Set LIVE_MAP to true to bring it back (the token stays in Render).
+const LIVE_MAP = false;
+const TOKEN = LIVE_MAP ? process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN : undefined;
 const STYLE_URL = process.env.NEXT_PUBLIC_MAPBOX_STYLE_URL || "mapbox://styles/mapbox/light-v11";
 
 // content.js keeps Google Maps order [lat, lng]; Mapbox wants [lng, lat].
@@ -361,7 +364,6 @@ export default function LocationExplorer({ location, mapsHref }) {
           Open in Google Maps
         </a>
       </div>
-      <p className="map-note">{live ? "" : "Map is illustrative and not to scale. "}Drive times are approximate.</p>
     </section>
   );
 }
