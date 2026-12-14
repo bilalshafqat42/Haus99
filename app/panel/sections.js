@@ -350,8 +350,8 @@ export function buildSiteContent(panel = {}) {
       ...developers,
       ...v.developers,
       title: v.developers.heading,
-      // Saved panel copy says 2015; the Figma says 2009
-      hausen: v.developers.hausenAbout.replace("Established in 2015", "Established in 2009"),
+      // Hausen was established in 2015 (confirmed by the site owner; the Figma's 2009 is out of date)
+      hausen: v.developers.hausenAbout.replace("Established in 2009", "Established in 2015"),
     },
     enquiry: { ...enquiry, ...v.enquiry, title: v.enquiry.heading },
     // "The collection" (the intro, #collection) leads the list, as in the Figma, even when saved panel copy predates it
