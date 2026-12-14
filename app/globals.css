@@ -552,7 +552,9 @@ main:focus { outline: none; }
 /* Project: one large render per view, bleeding to the left frame edge */
 .project { padding-bottom: 72px; }
 .carousel-wide .carousel-track { grid-auto-columns: min(82%, 1141px); --track-start: 0px; gap: 58px; }
-.carousel-wide .carousel-bar { margin-top: 48px; }
+.carousel-wide .carousel-bar { margin-top: 48px; justify-content: flex-start; }
+/* Counter and arrows sit on the left, lined up with the content edge */
+.carousel-wide .carousel-controls { order: -1; }
 .render { position: relative; aspect-ratio: 1141 / 738; overflow: hidden; background: var(--sand); }
 .render img { object-fit: cover; }
 .render figcaption {
