@@ -1,7 +1,7 @@
 import { Inter, Archivo, Cormorant_Garamond } from "next/font/google";
 import localFont from "next/font/local";
 import { getSiteUrl } from "./site-url";
-import { isStagingSite } from "./staging";
+import { searchIndexingAllowed } from "./indexing.mjs";
 import { getGtmId } from "./gtm.mjs";
 import GoogleTagManager from "./components/GoogleTagManager";
 import "./globals.css";
@@ -73,7 +73,17 @@ export const metadata = {
     description: "99 private residences in Jumeirah Village Triangle, Dubai. Handover Q4 2028.",
     images: [shareImage.url],
   },
-  ...(isStagingSite() ? { robots: { index: false, follow: false } } : {}),
+  // Hidden from search engines and AI crawlers unless SEARCH_INDEXING=on (see app/indexing.mjs).
+  ...(searchIndexingAllowed()
+    ? {}
+    : {
+        robots: {
+          index: false,
+          follow: false,
+          nocache: true,
+          googleBot: { index: false, follow: false, noimageindex: true, "max-snippet": 0, "max-image-preview": "none", "max-video-preview": 0 },
+        },
+      }),
 };
 
 /** @type {import("next").Viewport} */

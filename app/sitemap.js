@@ -1,8 +1,8 @@
 import { getSiteUrl } from "./site-url";
-import { isStagingSite } from "./staging";
+import { searchIndexingAllowed } from "./indexing.mjs";
 
 export default function sitemap() {
-  // Staging is never indexed, so it lists nothing.
-  if (isStagingSite()) return [];
+  // Nothing is listed while the site is hidden from search.
+  if (!searchIndexingAllowed()) return [];
   return [{ url: `${getSiteUrl()}/`, changeFrequency: "weekly", priority: 1 }];
 }

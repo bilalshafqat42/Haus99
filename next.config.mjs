@@ -1,4 +1,5 @@
 import { getGtmId } from "./app/gtm.mjs";
+import { NOINDEX_DIRECTIVES, searchIndexingAllowed } from "./app/indexing.mjs";
 
 const isDev = process.env.NODE_ENV !== "production";
 
@@ -51,18 +52,7 @@ const contentSecurityPolicy = [
   ...(isDev ? [] : ["upgrade-insecure-requests"]),
 ].join("; ");
 
-const NOINDEX = { key: "X-Robots-Tag", value: "noindex, nofollow" };
-
-// The deployment's own address (SITE_URL, or Render's onrender.com address
-// until it is set) starts "stg-": this is staging, never to be indexed.
-function siteUrlIsStaging() {
-  try {
-    const raw = (process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL || "").trim();
-    return raw !== "" && new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`).hostname.toLowerCase().startsWith("stg-");
-  } catch {
-    return false;
-  }
-}
+const NOINDEX = { key: "X-Robots-Tag", value: NOINDEX_DIRECTIVES };
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -100,8 +90,8 @@ const nextConfig = {
       },
       // Staging is never indexed: by the address a request came to...
       { source: "/:path*", has: [{ type: "host", value: "stg-.*" }], headers: [NOINDEX] },
-      // ...and by the deployment's own address.
-      ...(siteUrlIsStaging() ? [{ source: "/:path*", headers: [NOINDEX] }] : []),
+      // ...and everywhere while the site is hidden from search (app/indexing.mjs).
+      ...(searchIndexingAllowed() ? [] : [{ source: "/:path*", headers: [NOINDEX] }]),
     ];
   },
   experimental: {

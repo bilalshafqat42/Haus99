@@ -1,14 +1,22 @@
 import { getSiteUrl } from "./site-url";
-import { isStagingSite } from "./staging";
+import { searchIndexingAllowed } from "./indexing.mjs";
 
 export default function robots() {
-  const site = getSiteUrl();
-  if (isStagingSite()) {
-    // Staging: keep every search engine out.
-    return { rules: [{ userAgent: "*", disallow: "/" }] };
+  if (searchIndexingAllowed()) {
+    return {
+      rules: [{ userAgent: "*", allow: "/", disallow: "/api/" }],
+      sitemap: `${getSiteUrl()}/sitemap.xml`,
+    };
   }
+  // Hidden. Google and Bing may still fetch pages, only so they read the
+  // noindex tag and drop anything they listed before; robots.txt alone would
+  // leave old results showing. Every other crawler, AI bots included
+  // (GPTBot, ClaudeBot, PerplexityBot, Google-Extended, CCBot and the rest),
+  // falls under "*" and is refused everything.
   return {
-    rules: [{ userAgent: "*", allow: "/", disallow: "/api/" }],
-    sitemap: `${site}/sitemap.xml`,
+    rules: [
+      { userAgent: ["Googlebot", "Bingbot"], allow: "/" },
+      { userAgent: "*", disallow: "/" },
+    ],
   };
 }
