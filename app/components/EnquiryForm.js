@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { downloadBrochure } from "./brochure";
 
 /*
  * Posts to /api/enquiry, which sends the enquiry to the Refine Admin panel's
@@ -8,21 +10,10 @@ import { useState } from "react";
  * instead, so no enquiry is silently lost. `site` carries the phone, email
  * and brochure, editable in the panel.
  *
- * Once the enquiry is in, the brochure downloads straight away, as on the
- * Movenpick and Oceara sites: a same-origin link with `download`, so the
- * browser saves the PDF rather than opening it. A link to it stays in the
- * thank-you message in case the browser blocked the download.
+ * Once the enquiry is in, as on the Movenpick and Oceara sites: a
+ * contact_submit event goes to Tag Manager, the brochure downloads, and the
+ * visitor moves to /thank-you, where the conversion is tracked.
  */
-const BROCHURE_FILENAME = "HAUS-99-Brochure.pdf";
-
-function downloadBrochure(href) {
-  const link = document.createElement("a");
-  link.href = href;
-  link.download = BROCHURE_FILENAME;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-}
 // Campaign tags (utm_source and so on) from the page address, passed on with
 // the enquiry so the panel's Leads page shows where the visitor came from.
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"];
@@ -58,6 +49,7 @@ function validate(form) {
 
 export default function EnquiryForm({ site }) {
   const FALLBACK = `We could not send your details. Please call ${site.phoneLabel} or email ${site.email}.`;
+  const router = useRouter();
   const [status, setStatus] = useState("idle"); // idle | sending | sent | error
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState({});
@@ -106,12 +98,11 @@ export default function EnquiryForm({ site }) {
       }
       form.reset();
       setStatus("sent");
-      if (site.brochureFile) {
-        downloadBrochure(site.brochureFile);
-        setMessage("Thank you. Your brochure is downloading, and a member of the sales team will call you shortly.");
-      } else {
-        setMessage("Thank you. A member of the sales team will call you shortly.");
-      }
+      setMessage("Thank you. A member of the sales team will call you shortly.");
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event: "contact_submit", form_source: "register-form" });
+      if (site.brochureFile) downloadBrochure(site.brochureFile);
+      router.push(site.brochureFile ? "/thank-you?download=brochure" : "/thank-you");
     } catch {
       // Network failures, timeouts and server errors all end with the phone and email
       setStatus("error");
@@ -190,14 +181,6 @@ export default function EnquiryForm({ site }) {
 
       <p className={`form-status is-${status}`} role="status" aria-live="polite">
         {message}
-        {status === "sent" && site.brochureFile && (
-          <>
-            {" "}
-            <a href={site.brochureFile} download={BROCHURE_FILENAME} className="form-status-link">
-              Download the brochure
-            </a>
-          </>
-        )}
       </p>
     </form>
   );
