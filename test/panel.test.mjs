@@ -94,3 +94,12 @@ test("footer address: two lines without 'Office', also from the old one-line sav
   const saved = buildSiteContent({ contact: { officeAddress: "Office 4701, Floor 47, Ubora Tower, Marasi Drive, Business Bay, Dubai" } });
   assert.equal(saved.site.address, "4701, Floor 47, Ubora Tower\nMarasi Drive, Business Bay, Dubai");
 });
+
+test("Hausen logos: the SVGs, also in place of the old PNGs in saved copy; uploads kept", () => {
+  assert.equal(buildSiteContent({}).developers.hausenLogo, "/brand/hausen-dark.svg");
+  const old = buildSiteContent({ developers: { hausenLogo: "/brand/hausen-dark.png", hausenLogoLight: "/brand/hausen-white.png" } }).developers;
+  assert.equal(old.hausenLogo, "/brand/hausen-dark.svg");
+  assert.equal(old.hausenLogoLight, "/brand/hausen-white.svg");
+  const upload = "https://media.refinedubai.com/haus99/logo.svg";
+  assert.equal(buildSiteContent({ developers: { hausenLogo: upload } }).developers.hausenLogo, upload);
+});

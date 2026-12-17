@@ -407,6 +407,9 @@ export function buildSiteContent(panel = {}) {
       ...developers,
       ...v.developers,
       title: v.developers.heading,
+      // Saved copy still naming the old PNG logos gets the SVGs; an upload is kept
+      hausenLogo: v.developers.hausenLogo === "/brand/hausen-dark.png" ? developers.hausenLogo : v.developers.hausenLogo,
+      hausenLogoLight: v.developers.hausenLogoLight === "/brand/hausen-white.png" ? developers.hausenLogoLight : v.developers.hausenLogoLight,
       // Hausen was established in 2015 (confirmed by the site owner; the Figma's 2009 is out of date)
       hausen: v.developers.hausenAbout.replace("Established in 2009", "Established in 2015"),
     },

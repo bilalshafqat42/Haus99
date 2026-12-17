@@ -153,8 +153,9 @@ export const location = {
 
 export const developers = {
   // Logo files in public/brand; replaceable in the panel (The developers).
-  hausenLogo: "/brand/hausen-dark.png",
-  hausenLogoLight: "/brand/hausen-white.png",
+  // Vector logos: sharp at every size (the PNGs were 276px wide and blurred)
+  hausenLogo: "/brand/hausen-dark.svg",
+  hausenLogoLight: "/brand/hausen-white.svg",
   refineLogo: "/brand/refine-dark.svg",
   eyebrow: "The developers",
   title: "Vision. Discipline. Delivery.",
