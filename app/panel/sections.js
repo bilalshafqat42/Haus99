@@ -332,6 +332,8 @@ const isLink = (item) => item.label && item.href && item.href !== "#";
 const defaultPlace = (place) => location.distances.find((d) => d.place === place);
 const coordsFor = (place) => defaultPlace(place)?.coords ?? null;
 const iconFor = (place) => defaultPlace(place)?.icon ?? null;
+const artFor = (place) => defaultPlace(place)?.art ?? null;
+const fitFor = (place) => defaultPlace(place)?.fit !== false;
 
 /*
  * The whole page's content, in exactly the shape app/content.js exports, with
@@ -417,7 +419,7 @@ export function buildSiteContent(panel = {}) {
     location: {
       ...location,
       ...v.location,
-      distances: v.location.distances.filter((d) => d.place).map((d) => ({ ...d, coords: coordsFor(d.place), icon: iconFor(d.place) })),
+      distances: v.location.distances.filter((d) => d.place).map((d) => ({ ...d, coords: coordsFor(d.place), icon: iconFor(d.place), art: artFor(d.place), fit: fitFor(d.place) })),
     },
     developers: {
       ...developers,

@@ -857,10 +857,29 @@ main:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   .location .map-marker--project .project-callout::before { animation: none; transform: scale(0.7); }
 }
+/* The brochure's gold landmark drawings, standing above their pins */
+.location .map-marker.has-art { position: relative; }
+/* Numbered pins sit above the HAUS 99 circle, so nearby ones stay visible;
+   the hovered or selected one comes to the front */
+.location .map-marker--place { z-index: 6; }
+.location .map-marker--place:hover, .location .map-marker--place.is-active { z-index: 7; }
+.location .map-marker__art {
+  position: absolute; left: 2px; bottom: calc(100% + 2px);
+  height: 46px; width: auto; pointer-events: none;
+}
+.location .map-marker__art--landmark { height: 58px; }
+.location .map-marker__art--plane { height: 34px; }
+@media (max-width: 767px) {
+  .location .map-marker__art { height: 32px; }
+  .location .map-marker__art--landmark { height: 40px; }
+  .location .map-marker__art--plane { height: 24px; }
+}
+.map-marker.is-art-hidden .map-marker__art,
 .map-marker.is-label-hidden .map-marker__label,
 .map-marker.is-folded { visibility: hidden; }
 .map-marker.is-label-hidden:hover { z-index: 3; }
-.map-marker.is-label-hidden:hover .map-marker__label { visibility: visible; }
+.map-marker.is-label-hidden:hover .map-marker__label,
+.map-marker.is-art-hidden:hover .map-marker__art { visibility: visible; }
 .map-label { font: 400 11px var(--sans); fill: #6f6a62; }
 .map-label-strong { font-size: 12px; fill: var(--ink); font-weight: 500; }
 .map-street { font: 500 10px var(--sans); letter-spacing: 0.2em; fill: #8b877f; }
@@ -890,6 +909,18 @@ button.distance-row:hover, button.distance-row[aria-pressed="true"] { color: var
 button.distance-row:hover .distance-time,
 button.distance-row[aria-pressed="true"] .distance-time { color: var(--brown); }
 button.distance-row[aria-pressed="true"] .distance-icon { background: var(--gold); color: var(--ink); }
+/* Green numbers matching the map pins (brochure style) */
+.distance-num {
+  display: grid; place-items: center; flex: none;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: #8fa673; color: var(--white);
+  font: 600 10px/1 var(--cta); transition: background-color 0.2s;
+}
+button.distance-row:hover .distance-num,
+button.distance-row[aria-pressed="true"] .distance-num { background: #6f8752; }
+@media (min-width: 1024px) {
+  .location .distance-row { padding: 11px 0; font-size: 15px; }
+}
 .map-note { position: absolute; right: 16px; bottom: 10px; font-size: 12px; color: var(--muted); }
 /* Clear of the Mapbox attribution button in the bottom-right corner */
 .location:has(.map-live) .map-note { right: 52px; bottom: 14px; }

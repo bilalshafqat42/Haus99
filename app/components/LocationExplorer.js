@@ -36,6 +36,9 @@ const ICONS = {
   marina: '<path d="M3 17h18l-2.5 4h-13z"/><path d="M12 3v14"/><path d="M12 4l6 10h-6"/><path d="M12 7l-4 7h4"/>',
   palm: '<path d="M12 21c0-4.5.4-8.5 1-11.5"/><path d="M13 9.5C11.5 6.5 8.5 6 6 7.5c2.5 0 4.5 1 6 3"/><path d="M13 9.5c1.5-3 4.5-3.5 7-2-2.5 0-4.5 1-6 3"/><path d="M13 9.5c0-3-1.5-5.5-4-6.5 1.5 2 2.5 4.5 2.5 6.5"/><path d="M8 21h9"/>',
   landmark: '<path d="M12 2v3"/><path d="M10.5 5h3l1 16h-5z"/><path d="M8 21h8"/>',
+  school: '<path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V16c1.5 1.5 3.2 2 5 2s3.5-.5 5-2v-4.5"/><path d="M21 9v6"/>',
+  health: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 8v8M8 12h8"/>',
+  plane: '<path d="M10.5 3.5l1.2 7.3-5.7 3.7-2-.6-1 1 3.3 2.2L8.5 20.4l1-1-.6-2 3.7-5.7 7.3 1.2c1 .2 1.8-.6 1.6-1.6 0 0-7.1-1.4-7.6-1.9-.5-.5-1.9-7.6-1.9-7.6-.2-1-1-1.8-2-1.6z"/>',
 };
 const ICON_SVG = (name) =>
   `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] ?? ICONS.landmark}</svg>`;
@@ -44,12 +47,13 @@ const ICON_SVG = (name) =>
  * A square brand pin with an icon, and the place's name beside it. Names
  * are set with textContent, never as HTML.
  */
-// Landmarks get a gold icon and gold name, as in the brochure map
-const LANDMARK_ICONS = ["palm", "landmark"];
+// Landmarks get a gold name, as in the brochure map, and the brochure's
+// gold drawing above the pin where there is one (`art`, a fixed image path)
+const LANDMARK_ICONS = ["palm", "landmark", "plane"];
 
-function markerElement(name, kind, icon, number) {
+function markerElement(name, kind, icon, number, art) {
   const el = document.createElement("div");
-  const landmark = LANDMARK_ICONS.includes(icon);
+  const landmark = LANDMARK_ICONS.includes(icon) || Boolean(art);
   el.className = `map-marker map-marker--${kind}${landmark ? " map-marker--landmark" : ""}`;
   el.setAttribute("aria-hidden", "true");
   // A green circle with the place's number in the list
@@ -58,7 +62,7 @@ function markerElement(name, kind, icon, number) {
   pin.textContent = String(number);
   const label = document.createElement("span");
   label.className = "map-marker__label";
-  if (landmark) {
+  if (landmark && !art) {
     const mark = document.createElement("span");
     mark.className = "map-marker__icon";
     mark.innerHTML = ICON_SVG(icon);
@@ -66,6 +70,14 @@ function markerElement(name, kind, icon, number) {
   }
   label.append(document.createTextNode(name));
   el.append(pin, label);
+  if (art) {
+    const img = document.createElement("img");
+    img.className = `map-marker__art map-marker__art--${icon}`;
+    img.src = art;
+    img.alt = "";
+    el.append(img);
+    el.classList.add("has-art");
+  }
   return el;
 }
 
@@ -152,27 +164,32 @@ export default function LocationExplorer({ location, mapsHref }) {
 
     /*
      * Places close together would draw over each other. Taking the HAUS 99
-     * callout first (it never hides), then the selected place, then list order: a marker
-     * whose pin lands on one already placed folds away; one whose label
-     * would overlap keeps its pin and hides its name. Both come back on
+     * callout first (it never hides), then the selected place, then list order.
+     * Numbered pins always show (the list explains them); a name that would
+     * overlap a pin or name already placed is hidden, and comes back on
      * hover, when selected, or once zoomed in far enough to fit.
      */
     const layoutLabels = () => {
       const overlaps = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
       const all = Object.values(markersRef.current);
-      for (const el of all) el.classList.remove("is-label-hidden", "is-folded");
+      for (const el of all) el.classList.remove("is-label-hidden", "is-folded", "is-art-hidden");
       const rank = (el) => (el.classList.contains("map-marker--project") ? 0 : el.classList.contains("is-active") ? 1 : 2);
       const ordered = [...all].sort((a, b) => rank(a) - rank(b));
       const taken = [];
       for (const el of ordered) {
         const pin = el.querySelector(".map-marker__pin").getBoundingClientRect();
         const label = el.querySelector(".map-marker__label").getBoundingClientRect();
-        if (taken.some((r) => overlaps(pin, r))) {
-          el.classList.add("is-folded");
-          continue;
-        }
+        const artEl = el.querySelector(".map-marker__art");
+        // Checked against other markers only, never against its own pin
+        const others = taken.slice();
         taken.push(pin);
-        if (taken.slice(0, -1).some((r) => overlaps(label, r))) el.classList.add("is-label-hidden");
+        // The landmark drawing gives way like a name does
+        if (artEl) {
+          const art = artEl.getBoundingClientRect();
+          if (others.some((r) => overlaps(art, r))) el.classList.add("is-art-hidden");
+          else taken.push(art);
+        }
+        if (others.some((r) => overlaps(label, r))) el.classList.add("is-label-hidden");
         else taken.push(label);
       }
     };
@@ -205,7 +222,8 @@ export default function LocationExplorer({ location, mapsHref }) {
         cooperativeGestures: true,
         attributionControl: false,
       };
-      const points = [PROJECT.coords, ...PLACES.map((p) => p.coords)].filter(Boolean);
+      // The opening view frames the plot and every place but the far ones (fit: false)
+      const points = [PROJECT.coords, ...PLACES.filter((p) => p.fit !== false).map((p) => p.coords)].filter(Boolean);
       if (points.length > 0) {
         const lngs = points.map((p) => p[0]);
         const lats = points.map((p) => p[1]);
@@ -240,7 +258,7 @@ export default function LocationExplorer({ location, mapsHref }) {
         }
         for (const [i, place] of PLACES.entries()) {
           if (!place.coords) continue;
-          const el = markerElement(place.place, "place", place.icon, i + 1);
+          const el = markerElement(place.place, "place", place.icon, i + 1, place.art);
           el.addEventListener("click", () => selectRef.current?.(place.place));
           markersRef.current[place.place] = el;
           new mapboxgl.Marker({ element: el, anchor: "left", offset: [-12, 0] }).setLngLat(place.coords).addTo(map);
@@ -358,7 +376,10 @@ export default function LocationExplorer({ location, mapsHref }) {
                   onClick={() => select(d.place)}
                 >
                   <span className="distance-place">
-                    <span className="distance-icon" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICON_SVG(d.icon) }} />
+                    {/* The same number as its pin on the map, as in the brochure */}
+                    <span className="distance-num" aria-hidden="true">
+                      {i + 1}
+                    </span>
                     {d.place}
                   </span>
                   <span className="distance-time">{d.time}</span>

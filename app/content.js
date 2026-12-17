@@ -167,13 +167,21 @@ export const location = {
   // road, shopping, marina, palm, landmark (drawn in LocationExplorer.js).
   // The HAUS 99 plot. With coords set to null the map has no project pin.
   project: { name: "HAUS 99", coords: [25.03889100969974, 55.180593172505176] },
+  // The brochure's Key Destinations (page 07), in its order and with its
+  // times. `art`: the brochure's gold landmark drawing, shown on the map.
   distances: [
     { place: "Al Khail Road", time: "2 min", icon: "road", coords: [25.048692, 55.196031] }, // nearest point on the road to the plot
+    { place: "Sheikh Mohammed Bin Zayed Road", time: "3 min", icon: "road", coords: [25.037554, 55.181726] }, // nearest point on the road to the plot
     { place: "Skylight Mall", time: "5 min", icon: "shopping", coords: [25.05220475077663, 55.19403134270324] },
+    { place: "Sunmarke School", time: "8 min", icon: "school", coords: [25.04700488, 55.19327862] },
+    { place: "Mediclinic Springs", time: "9 min", icon: "health", coords: [25.05456752, 55.17056096] },
     { place: "Dubai Marina", time: "15 min", icon: "marina", coords: [25.076575281854, 55.141980754341] },
     { place: "Palm Jumeirah", time: "15 min", icon: "palm", coords: [25.113030737131165, 55.140837986652095] },
-    { place: "Mall of the Emirates", time: "18 min", icon: "shopping", coords: [25.118310977062507, 55.201187353829226] },
-    { place: "Burj Khalifa", time: "22 min", icon: "landmark", coords: [25.197468800417575, 55.27490210964941] },
+    { place: "Mall of the Emirates", time: "18 min", icon: "shopping", coords: [25.118310977062507, 55.201187353829226], art: "/images/map/mall-of-the-emirates.png" },
+    { place: "Burj Al Arab", time: "18 min", icon: "landmark", coords: [25.1412978, 55.1853437], art: "/images/map/burj-al-arab.png" },
+    { place: "Burj Khalifa", time: "22 min", icon: "landmark", coords: [25.197468800417575, 55.27490210964941], art: "/images/map/burj-khalifa.png" },
+    { place: "Al Maktoum International Airport", time: "25 min", icon: "plane", coords: [24.88463541, 55.15947933], art: "/images/map/airport.png", fit: false }, // far south: left out of the opening view, as in the brochure
+    { place: "Dubai International Airport", time: "29 min", icon: "plane", coords: [25.25154053, 55.36830891], art: "/images/map/airport.png" },
   ],
 };
 
@@ -237,7 +245,7 @@ export const privacy = {
   sections: [
     {
       heading: "1. About Us",
-      text: "Refine Project Management LLC, a company registered and operating in the United Arab Emirates, is the project manager for the HAUS 99 development (the “Project”) hosted on the Website.\nWe are responsible for the collection, usage and protection of your personal data when you access or use the Website.",
+      text: "Refine Project Management LLC, a company registered and operating in the United Arab Emirates, is the project manager for HAUS 99 (the “Project”) hosted on the Website.\nWe are responsible for the collection, usage and protection of your personal data when you access or use the Website.",
     },
     {
       heading: "2. Interpretation and Definitions",
