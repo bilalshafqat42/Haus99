@@ -17,7 +17,7 @@ export const site = {
   address: "Office 4701, Floor 47, Ubora Tower, Marasi Drive, Business Bay, Dubai",
   // TO CONFIRM: swap for the brochure PDF; until then it opens the register form
   brochureHref: "#register",
-  privacyHref: "#", // TO CONFIRM: privacy policy page (required before the form goes live)
+  privacyHref: "/privacy", // draft wording: TO CONFIRM with Legal (see privacy below)
   mapsHref: "https://www.google.com/maps/search/?api=1&query=25.03889100969974%2C55.180593172505176", // the HAUS 99 plot
 };
 
@@ -175,12 +175,59 @@ export const footer = {
     { label: "Location", href: "#location" },
     { label: "Payment", href: "#payment-plan" },
   ],
-  // TO CONFIRM: these pages do not exist yet
+  // TO CONFIRM: the terms and cookie pages do not exist yet
   legal: [
-    { label: "Privacy policy", href: "#" },
+    { label: "Privacy policy", href: "/privacy" },
     { label: "Terms of use", href: "#" },
     { label: "Cookie notice", href: "#" },
   ],
   copyright: "© 2026 Refine and Hausen Developments",
-  regulatory: "RERA / DLD registration details to be confirmed",
+  // TO CONFIRM: from the DLD advertising permit (Trakheesi). The QR code is the
+  // image DLD issues with the permit, uploaded in the panel; never make one up.
+  permitNumber: "",
+  reraNumber: "",
+  qrImage: "",
+};
+
+/*
+ * The privacy policy page (/privacy). DRAFT, written from what this site
+ * actually collects: TO CONFIRM with Refine's legal counsel (UAE PDPL)
+ * before it is relied on. Plain text only; each section is a heading and
+ * its paragraphs, editable in the panel.
+ */
+export const privacy = {
+  title: "Privacy policy",
+  updated: "Last updated: December 2026",
+  intro:
+    "This policy explains how Refine and Hausen Developments (\"we\") collect and use personal information through the HAUS 99 website, in line with the UAE Personal Data Protection Law (Federal Decree-Law No. 45 of 2021).",
+  sections: [
+    {
+      heading: "What we collect",
+      text: "When you register your interest, we collect your name, email address and mobile number.\nWhen you use the chat, we collect what you choose to share: whether you are a buyer, investor or broker, your name, phone number, email address, preferred residence type, budget and, if you book one, a call-back time.\nWe also receive basic technical information, such as your IP address and browser type, which our hosting and security providers use to deliver the site and protect it from abuse.",
+    },
+    {
+      heading: "How we use it",
+      text: "We use your details to respond to your enquiry, to send you the information you ask for (such as the brochure, floor plans and payment plan), to arrange a call at the time you choose, and to keep you informed about HAUS 99. We do not sell your personal information.",
+    },
+    {
+      heading: "Who we share it with",
+      text: "Your details are shared with the Refine sales team and, where relevant, Hausen Developments, so they can assist you. We also use service providers who host and secure this website and store enquiries on our behalf. They may only use your information to provide those services to us.",
+    },
+    {
+      heading: "Cookies and analytics",
+      text: "This site may use analytics tools to understand how visitors use it, so we can improve it. These tools may set cookies in your browser. You can block or delete cookies in your browser settings at any time.",
+    },
+    {
+      heading: "How long we keep it",
+      text: "We keep your information for as long as needed to respond to your enquiry and to follow up on your interest in HAUS 99, and as required by law. After that, it is deleted or anonymised.",
+    },
+    {
+      heading: "Your rights",
+      text: "You can ask to see the personal information we hold about you, to correct it, to delete it, or to stop receiving marketing from us. To do so, email sales@refinedubai.com. We will respond within the time required by law.",
+    },
+    {
+      heading: "Contact us",
+      text: "Refine, Office 4701, Floor 47, Ubora Tower, Marasi Drive, Business Bay, Dubai.\nsales@refinedubai.com · 800 REFINE (733463)",
+    },
+  ],
 };

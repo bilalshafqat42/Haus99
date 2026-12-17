@@ -940,9 +940,46 @@ button.distance-row[aria-pressed="true"] .distance-icon { background: var(--gold
   font-size: 14px; color: var(--text);
 }
 .footer-partners > div { display: flex; flex-direction: column; align-items: center; gap: 28px; }
+/* Two columns: permit QR code and numbers on the left, copyright on the right */
 .footer-bottom {
-  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px;
+  display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 24px 32px;
   margin-top: 64px; font-size: 14px; color: var(--text);
+}
+.footer-permit { display: flex; align-items: center; gap: 20px; min-width: 0; }
+.footer-qr { flex: none; width: 88px; height: 88px; background: var(--white); }
+.footer-qr-empty {
+  display: grid; place-items: center;
+  border: 1px dashed var(--line-warm); background: transparent;
+  font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+}
+.footer-permit dl { display: grid; gap: 6px; margin: 0; }
+.footer-permit dl > div { display: flex; flex-wrap: wrap; gap: 0 6px; }
+.footer-permit dt { color: var(--text); }
+.footer-permit dd { margin: 0; color: var(--ink); }
+.footer-copyright { margin: 0; text-align: right; }
+/* Phones: too narrow for both columns side by side, so the copyright goes below */
+@media (max-width: 599px) {
+  .footer-bottom { grid-template-columns: 1fr; gap: 28px; }
+  .footer-permit { gap: 16px; }
+  .footer-qr { width: 76px; height: 76px; }
+  .footer-copyright { text-align: left; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Legal pages (privacy policy)                                       */
+/* ------------------------------------------------------------------ */
+.legal { padding-top: calc(var(--header-h) + 96px); padding-bottom: 120px; }
+.legal-inner { max-width: calc(760px + var(--gutter) * 2); }
+.legal h1 { margin: 16px 0 0; }
+.legal-updated { margin: 16px 0 0; font-size: 14px; color: var(--muted); }
+.legal .body.legal-intro { margin-top: 32px; }
+.legal section { margin-top: 48px; }
+.legal-heading { font-family: var(--font-display); font-weight: 300; font-size: 26px; line-height: 1.25; margin: 0 0 16px; color: var(--ink); }
+.legal .body { margin: 0 0 14px; color: var(--text); }
+@media (max-width: 767px) {
+  .legal { padding-top: calc(68px + 56px); padding-bottom: 88px; }
+  .legal section { margin-top: 36px; }
+  .legal-heading { font-size: 22px; }
 }
 
 /* ------------------------------------------------------------------ */

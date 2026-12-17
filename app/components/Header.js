@@ -8,8 +8,10 @@ const MENU_QUERY = "(max-width: 1023px)";
 /*
  * Transparent over the hero, then a solid bar once the page scrolls.
  * Below 1024px the links fold into a menu button.
+ * On other pages (the privacy policy) pass base="/" so the links lead back
+ * to the main page, and solid so the bar is readable over a light page.
  */
-export default function Header({ nav }) {
+export default function Header({ nav, base = "", solid = false }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const toggleRef = useRef(null);
@@ -77,19 +79,19 @@ export default function Header({ nav }) {
   const close = () => setOpen(false);
 
   return (
-    <header ref={headerRef} className={`header${scrolled ? " is-solid" : ""}${open ? " is-open" : ""}`}>
+    <header ref={headerRef} className={`header${scrolled || solid ? " is-solid" : ""}${open ? " is-open" : ""}`}>
       <div className="header-inner">
-        <a href="#main" className="wordmark" aria-label="HAUS 99, back to top" onClick={close}>
+        <a href={base ? "/" : "#main"} className="wordmark" aria-label={base ? "HAUS 99, main page" : "HAUS 99, back to top"} onClick={close}>
           HAUS 99
         </a>
 
         <nav className="header-nav" id="site-nav" aria-label="Main">
           {nav.map((item, i) => (
-            <a key={`${i}-${item.href}`} href={item.href} onClick={close}>
+            <a key={`${i}-${item.href}`} href={base && item.href.startsWith("#") ? `${base}${item.href}` : item.href} onClick={close}>
               {item.label}
             </a>
           ))}
-          <a href="#register" className="btn btn-outline btn-sm" onClick={close}>
+          <a href={`${base}#register`} className="btn btn-outline btn-sm" onClick={close}>
             Register interest
           </a>
         </nav>

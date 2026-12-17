@@ -5,13 +5,14 @@ import EnquiryForm from "./components/EnquiryForm";
 import BackToTop from "./components/BackToTop";
 import Chat from "./components/chat/Chat";
 import LocationExplorer from "./components/LocationExplorer";
+import SiteFooter from "./components/SiteFooter";
+import { HausenLogo, RefineLogo } from "./components/Logos";
+import { isStagingSite } from "./staging";
 import { getSiteUrl } from "./site-url";
 import { getSiteContent } from "./panel/content-api";
 
 const pad = (n) => String(n).padStart(2, "0");
 
-// "#" or empty: a page that does not exist yet (set it in the panel to make it a link)
-const isRealLink = (href) => typeof href === "string" && href.trim() !== "" && href.trim() !== "#";
 
 /*
  * Structured data for search engines, using only facts already on the page.
@@ -50,23 +51,6 @@ function StructuredData({ site, intro }) {
 
 function Monogram({ className = "" }) {
   return <Image src="/brand/monogram.png" alt="" width={44} height={41} className={`monogram ${className}`} />;
-}
-
-// The logos come from the panel (The developers), defaulting to the files in
-// public/brand. width/height only reserve space; CSS keeps height auto, so a
-// replacement logo with different proportions is never stretched.
-// SVG logos skip the optimiser (it refuses SVG). Next spots a path ending in
-// .svg on its own, but not one with a query string such as logo.svg?v=2.
-const isSvg = (src) => /\.svg(?:[?#]|$)/i.test(src ?? "");
-
-function RefineLogo({ src, width = 200 }) {
-  return (
-    <Image src={src} alt="Refine, Shaping Tomorrow" width={width} height={Math.round(width * 0.324)} unoptimized={isSvg(src)} />
-  );
-}
-
-function HausenLogo({ src, width = 130 }) {
-  return <Image src={src} alt="Hausen Developments" width={width} height={Math.round(width * 0.594)} unoptimized={isSvg(src)} />;
 }
 
 export default async function Home() {
@@ -309,65 +293,7 @@ export default async function Home() {
       <BackToTop />
       <Chat residences={residences.items.map(({ name, kind }) => ({ name, kind }))} phoneHref={site.phoneHref} />
 
-      <footer className="frame paper footer">
-        <div className="container">
-          <div className="footer-grid">
-            <div>
-              <p className="wordmark wordmark-dark">HAUS 99</p>
-              <p className="footer-blurb">{footer.blurb}</p>
-            </div>
-            <nav aria-label="Explore">
-              <p className="eyebrow">Explore</p>
-              <ul>
-                {footer.explore.map((l, i) => (
-                  <li key={`${i}-${l.label}`}>
-                    <a href={l.href}>{l.label}</a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-            <div>
-              <p className="eyebrow">Contact</p>
-              <ul>
-                <li>
-                  <a href={site.phoneHref}>{site.phoneLabel}</a>
-                </li>
-                <li>
-                  <a href={`mailto:${site.email}`}>{site.email}</a>
-                </li>
-                <li>{site.address}</li>
-              </ul>
-            </div>
-            <nav aria-label="Legal">
-              <p className="eyebrow">Legal</p>
-              <ul>
-                {footer.legal.map((l, i) => (
-                  <li key={`${i}-${l.label}`}>
-                    {/* A page not published yet shows as plain text, so it never jumps to the top */}
-                    {isRealLink(l.href) ? <a href={l.href}>{l.label}</a> : <span>{l.label}</span>}
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          </div>
-
-          <div className="footer-partners">
-            <div>
-              <span>Developed by</span>
-              <HausenLogo src={developers.hausenLogo} width={110} />
-            </div>
-            <div>
-              <span>Powered by</span>
-              <RefineLogo src={developers.refineLogo} width={120} />
-            </div>
-          </div>
-
-          <div className="footer-bottom">
-            <p>{footer.copyright}</p>
-            <p>{footer.regulatory}</p>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter site={site} footer={footer} developers={developers} showPlaceholder={isStagingSite()} />
     </>
   );
 }

@@ -27,7 +27,7 @@ const list = (key, label, itemLabel, itemFields, items) => ({
   default: items,
 });
 
-const { site, nav, hero, stats, intro, project, residences, paymentPlan, amenities, location, developers, enquiry, footer } =
+const { site, nav, hero, stats, intro, project, residences, paymentPlan, amenities, location, developers, enquiry, footer, privacy } =
   defaults;
 
 export const SECTION_GROUPS = [
@@ -225,7 +225,22 @@ export const SECTIONS = [
       list("explore", "Explore links", "Link", [text("label", "Label"), link("href", "Link")], footer.explore),
       list("legal", "Legal links", "Link", [text("label", "Label"), link("href", "Link")], footer.legal),
       text("copyright", "Copyright line", footer.copyright),
-      text("regulatory", "Regulatory line (RERA / DLD)", footer.regulatory),
+      text("permitNumber", "DLD permit number", footer.permitNumber, { helperText: "From the DLD advertising permit (Trakheesi)" }),
+      text("reraNumber", "RERA project number", footer.reraNumber),
+      image("qrImage", "Permit QR code", footer.qrImage, {
+        helperText: "The QR code issued by DLD with the advertising permit, as a square PNG or SVG. Shown beside the permit number.",
+      }),
+    ],
+  },
+  {
+    slug: "privacy",
+    label: "Privacy policy",
+    group: "settings",
+    fields: [
+      text("title", "Title", privacy.title),
+      text("updated", "Last updated line", privacy.updated),
+      long("intro", "Introduction", privacy.intro),
+      list("sections", "Sections", "Section", [text("heading", "Heading"), long("text", "Text")], privacy.sections),
     ],
   },
 ];
@@ -311,11 +326,18 @@ const iconFor = (place) => defaultPlace(place)?.icon ?? null;
  * the panel's values applied. `panel` is { slug: { key: value } } as the
  * panel's content API returns it, or {} to render the defaults.
  */
+// The privacy page now exists: a "Privacy policy" link still saved as "#" (or empty) points to it
+function toPrivacyPage(label, href) {
+  const unset = !href || href.trim() === "#";
+  return unset && /privacy/i.test(label ?? "") ? "/privacy" : href;
+}
+
 export function buildSiteContent(panel = {}) {
   const v = Object.fromEntries(SECTIONS.map(({ slug }) => [slug, sectionValues(slug, panel)]));
 
   return {
-    site: { ...site, ...v.contact, address: v.contact.officeAddress },
+    // Saved panel copy predating the privacy page still links it to "#"
+    site: { ...site, ...v.contact, address: v.contact.officeAddress, privacyHref: toPrivacyPage("Privacy policy", v.contact.privacyHref) },
     nav: v.navigation.items.filter(isLink),
     hero: { ...hero, ...v.hero, tags: v.hero.tags.map((t) => t.label).filter(Boolean) },
     stats: v.stats.items.filter((s) => s.value && s.label),
@@ -362,7 +384,9 @@ export function buildSiteContent(panel = {}) {
         ...footer.explore.filter((l) => l.href === "#collection"),
         ...(v.footer.explore ?? footer.explore).filter(isLink).filter((l) => l.href !== "#collection"),
       ],
+      legal: v.footer.legal.map((l) => ({ ...l, href: toPrivacyPage(l.label, l.href) })),
     },
+    privacy: { ...privacy, ...v.privacy, sections: v.privacy.sections.filter((s) => s.heading || s.text) },
   };
 }
 

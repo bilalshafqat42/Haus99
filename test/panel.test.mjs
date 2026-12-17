@@ -57,3 +57,23 @@ test("a refused manifest push logs the status only, never the panel's reply", as
 test("the push is skipped quietly until the panel is configured", async () => {
   assert.deepEqual(await pushManifestToPanel({}), { pushed: false, reason: "unconfigured" });
 });
+
+test("privacy page: saved '#' links now point to /privacy; other legal links are left alone", () => {
+  const content = buildSiteContent({
+    contact: { privacyHref: "#" },
+    footer: { legal: [{ label: "Privacy policy", href: "#" }, { label: "Terms of use", href: "#" }] },
+  });
+  assert.equal(content.site.privacyHref, "/privacy");
+  assert.deepEqual(content.footer.legal, [
+    { label: "Privacy policy", href: "/privacy" },
+    { label: "Terms of use", href: "#" },
+  ]);
+  assert.ok(buildSiteContent({}).privacy.sections.length > 0);
+});
+
+test("footer permit: numbers and QR code come from the panel, empty by default", () => {
+  assert.equal(buildSiteContent({}).footer.permitNumber, "");
+  const { footer } = buildSiteContent({ footer: { permitNumber: "123456", reraNumber: "7890" } });
+  assert.equal(footer.permitNumber, "123456");
+  assert.equal(footer.reraNumber, "7890");
+});
