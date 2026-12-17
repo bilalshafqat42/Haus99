@@ -237,6 +237,11 @@ main:focus { outline: none; }
   transition: height 0.3s;
 }
 .header.is-solid { background: rgba(31, 27, 24, 0.88); backdrop-filter: blur(10px); }
+/* Once scrolled, the bar sits flush with the top and both edges: no frame gap.
+   The logo and links stay where they were, as .header-inner is centred. */
+@media (min-width: 1024px) {
+  .header.is-solid { inset: 0 0 auto; }
+}
 .header.is-solid .header-inner { height: 72px; }
 .header .wordmark { font-size: 38px; }
 

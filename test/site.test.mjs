@@ -25,10 +25,7 @@ test("site address: SITE_URL first, with a scheme added, reduced to the origin",
   assert.equal(getSiteUrl(), "https://stg-house99.onrender.com");
 });
 
-const HIDDEN = [
-  { userAgent: ["Googlebot", "Bingbot"], allow: "/" },
-  { userAgent: "*", disallow: "/" },
-];
+const HIDDEN = [{ userAgent: "*", disallow: "/" }];
 
 test("hidden from search by default, on live and staging", () => {
   delete process.env.SEARCH_INDEXING;

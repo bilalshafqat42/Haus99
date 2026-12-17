@@ -8,15 +8,10 @@ export default function robots() {
       sitemap: `${getSiteUrl()}/sitemap.xml`,
     };
   }
-  // Hidden. Google and Bing may still fetch pages, only so they read the
-  // noindex tag and drop anything they listed before; robots.txt alone would
-  // leave old results showing. Every other crawler, AI bots included
-  // (GPTBot, ClaudeBot, PerplexityBot, Google-Extended, CCBot and the rest),
-  // falls under "*" and is refused everything.
-  return {
-    rules: [
-      { userAgent: ["Googlebot", "Bingbot"], allow: "/" },
-      { userAgent: "*", disallow: "/" },
-    ],
-  };
+  // Hidden: every crawler is refused everything, search engines (Google,
+  // Bing, Yandex, Baidu, DuckDuckGo and the rest) and AI platforms (GPTBot,
+  // ClaudeBot, PerplexityBot, Google-Extended, CCBot and the rest) alike.
+  // Pages also carry a noindex header and meta tag; old results already
+  // listed are removed through Google Search Console and Bing Webmaster Tools.
+  return { rules: [{ userAgent: "*", disallow: "/" }] };
 }
