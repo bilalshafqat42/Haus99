@@ -441,6 +441,7 @@ export function buildSiteContent(panel = {}) {
       legal: legalLinks(v.footer.legal),
       // An empty saved value keeps the permit details from app/content.js
       permitNumber: v.footer.permitNumber || footer.permitNumber,
+      reraNumber: v.footer.reraNumber || footer.reraNumber,
       qrImage: v.footer.qrImage || footer.qrImage,
     },
     privacy: legalPage(privacy, v["privacy-policy"]),

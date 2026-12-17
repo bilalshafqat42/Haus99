@@ -208,7 +208,7 @@ export const footer = {
   // From the DLD advertising permit (Trakheesi), as printed in the brochure.
   // The QR code is the image DLD issued with the permit; never make one up.
   permitNumber: "180060",
-  reraNumber: "", // TO CONFIRM: shown once set
+  reraNumber: "4585",
   qrImage: "/brand/dld-permit-qr.svg",
 };
 
