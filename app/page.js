@@ -79,7 +79,7 @@ export default async function Home() {
         {/* Hero and key figures: on desktop they fill the screen together */}
         <div className="hero-stack">
         <section className="frame hero">
-          <Image src={hero.image} alt="HAUS 99 exterior at dusk" fill preload fetchPriority="high" quality={80} sizes="100vw" className="hero-image" />
+          <Image src={hero.image} alt="HAUS 99 exterior and landscaped podium" fill preload fetchPriority="high" quality={80} sizes="100vw" className="hero-image" />
           <div className="hero-shade" aria-hidden="true" />
           <div className="container hero-content">
             <h1 className="display hero-title">{hero.title}</h1>

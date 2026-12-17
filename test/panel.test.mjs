@@ -103,3 +103,13 @@ test("Hausen logos: the SVGs, also in place of the old PNGs in saved copy; uploa
   const upload = "https://media.refinedubai.com/haus99/logo.svg";
   assert.equal(buildSiteContent({ developers: { hausenLogo: upload } }).developers.hausenLogo, upload);
 });
+
+test("contact and hero: the old 800 number and stand-in hero saved in the panel get the new ones", () => {
+  const old = buildSiteContent({ contact: { phoneLabel: "800 REFINE (733463)", phoneHref: "tel:800733463" }, hero: { image: "/images/facade-south.jpg" } });
+  assert.equal(old.site.phoneHref, "tel:+97143300299");
+  assert.equal(old.site.phoneLabel, "+971 4 330 0299");
+  assert.equal(old.hero.image, "/images/hero.webp");
+  const custom = buildSiteContent({ contact: { phoneLabel: "Call us", phoneHref: "tel:+97140000000" }, hero: { image: "/uploads/new-hero.jpg" } });
+  assert.equal(custom.site.phoneHref, "tel:+97140000000");
+  assert.equal(custom.hero.image, "/uploads/new-hero.jpg");
+});

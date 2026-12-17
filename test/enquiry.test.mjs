@@ -88,7 +88,7 @@ test("checks name, email and mobile", async () => {
 test("says enquiries are not open when nowhere is configured", async () => {
   const res = await POST(request(valid));
   assert.equal(res.status, 503);
-  assert.match((await res.json()).error, /800 REFINE/);
+  assert.match((await res.json()).error, /\+971 4 330 0299/);
 });
 
 test("sends a valid enquiry to the panel's Leads with campaign tags and the visitor's IP", async () => {

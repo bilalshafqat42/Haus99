@@ -5,7 +5,7 @@ import { getSiteUrl } from "../app/site-url.js";
 import { isStagingSite } from "../app/staging.js";
 import robots from "../app/robots.js";
 import sitemap from "../app/sitemap.js";
-import { searchIndexingAllowed } from "../app/indexing.mjs";
+import { AI_CRAWLERS, searchIndexingAllowed } from "../app/indexing.mjs";
 import { getGtmId } from "../app/gtm.mjs";
 import { safeHref, toPlainText } from "../app/panel/values.js";
 
@@ -25,7 +25,8 @@ test("site address: SITE_URL first, with a scheme added, reduced to the origin",
   assert.equal(getSiteUrl(), "https://stg-house99.onrender.com");
 });
 
-const HIDDEN = [{ userAgent: "*", disallow: "/" }];
+const AI_RULE = { userAgent: AI_CRAWLERS, disallow: "/" };
+const HIDDEN = [AI_RULE, { userAgent: "*", disallow: "/" }];
 
 test("hidden from search by default, on live and staging", () => {
   delete process.env.SEARCH_INDEXING;
@@ -46,7 +47,7 @@ test("SEARCH_INDEXING=on opens the live site only, never staging", () => {
   process.env.SITE_URL = "https://haus99.refinedubai.com";
   assert.equal(searchIndexingAllowed(), true);
   const rules = robots();
-  assert.deepEqual(rules.rules, [{ userAgent: "*", allow: "/", disallow: "/api/" }]);
+  assert.deepEqual(rules.rules, [AI_RULE, { userAgent: "*", allow: "/", disallow: "/api/" }]);
   assert.equal(rules.sitemap, "https://haus99.refinedubai.com/sitemap.xml");
   assert.equal(sitemap().length, 1);
 });
@@ -73,4 +74,23 @@ test("panel text: tags removed, entities decoded, plain text unchanged", () => {
   assert.equal(toPlainText("Line<br>two"), "Line two");
   assert.equal(toPlainText("Plain"), "Plain");
   assert.equal(toPlainText(null), "");
+});
+
+test("AI crawlers are refused; search, ad review and link previews are not", async () => {
+  const { isBlockedAiCrawler } = await import("../app/indexing.mjs");
+  for (const ua of [
+    "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)",
+    "Mozilla/5.0 (compatible; ClaudeBot/1.0; +claudebot@anthropic.com)",
+    "Mozilla/5.0 (compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)",
+    "CCBot/2.0 (https://commoncrawl.org/faq/)",
+    "Mozilla/5.0 (compatible; Bytespider; spider-feedback@bytedance.com)",
+    "meta-externalagent/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)",
+  ]) assert.equal(isBlockedAiCrawler(ua), true, ua);
+  for (const ua of [
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+    "AdsBot-Google (+http://www.google.com/adsbot.html)",
+    "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
+    "WhatsApp/2.23.20.0",
+    "LinkedInBot/1.0 (compatible; Mozilla/5.0; Apache-HttpClient +http://www.linkedin.com)",
+  ]) assert.equal(isBlockedAiCrawler(ua), false, ua);
 });

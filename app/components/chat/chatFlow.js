@@ -8,8 +8,9 @@
 export const PROJECT_NAME = "HAUS 99";
 export const HEADER_SUBTITLE = "by Refine";
 
-// Set in Render. Without a WhatsApp number the chat offers calls only.
-export const WHATSAPP_NUMBER = (process.env.NEXT_PUBLIC_HAUS99_WHATSAPP_NUMBER || "").replace(/\D/g, "");
+// The Refine sales line, also on WhatsApp. NEXT_PUBLIC_HAUS99_WHATSAPP_NUMBER in Render overrides it.
+export const DEFAULT_WHATSAPP_NUMBER = "97143300299";
+export const WHATSAPP_NUMBER = (process.env.NEXT_PUBLIC_HAUS99_WHATSAPP_NUMBER || DEFAULT_WHATSAPP_NUMBER).replace(/\D/g, "");
 export const CALL_NUMBER_OVERRIDE = process.env.NEXT_PUBLIC_HAUS99_CALL_NUMBER || "";
 // Staging demo only (the lead API answers demo: true): a dummy number so the
 // WhatsApp button can be shown before the real one is set
@@ -138,7 +139,8 @@ export const TEASER = {
 
 /*
  * Dubai working week, 9am to 5pm Monday to Friday: the Refine sales hours
- * the Movenpick chat uses (this was 9am to 6pm before).
+ * the Movenpick chat uses. They only decide between "call now" and a
+ * call-back; the hours themselves are never shown on the site.
  */
 export const BUSINESS_HOURS = {
   timezone: "Asia/Dubai",
@@ -215,7 +217,7 @@ export const WHATSAPP_TEMPLATES = {
 export const STRINGS = {
   agentName: "Refine",
   onlineBadge: "We are online",
-  offlineBadge: "We reply from 9am",
+  offlineBadge: "Leave us a message",
   closeChatAria: "Close chat",
   dismissTeaserAria: "Dismiss",
   openChatAria: "Open chat",
@@ -270,10 +272,10 @@ export const STRINGS = {
   callButtonLabel: "Call now",
   whatsappButtonLabel: "WhatsApp",
 
-  scheduleText: "Our team is available Monday to Friday, 9am to 5pm Dubai time. When should we call you?",
+  scheduleText: "Our team will call you back. When suits you best?",
   slotAnytimeLabel: "Any time",
   slotConfirmText: "Booked. We will call you {{slot_label}}.",
-  scheduleWhatsappLabel: "Message us, we reply from 9am",
+  scheduleWhatsappLabel: "Message us on WhatsApp",
 
   nurtureText: "We will send you the HAUS 99 brochure and payment plan on WhatsApp.",
   nurtureTextBroker: "We will send you the broker pack, with the brochure, payment plan and registration link, on WhatsApp.",

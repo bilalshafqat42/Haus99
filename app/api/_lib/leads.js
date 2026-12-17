@@ -20,7 +20,7 @@ export function chatDemoMode() {
 
 export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export const PHONE_CHARS = /^\+?[0-9 ()-]{7,20}$/;
-export const FALLBACK = "Please call 800 REFINE (733463) or email sales@refinedubai.com.";
+export const FALLBACK = "Please call +971 4 330 0299 or email sales@refinedubai.com.";
 
 /** A phone number with 7 to 15 digits, in the characters a person types. */
 export function validPhone(value) {

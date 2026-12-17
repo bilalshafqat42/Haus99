@@ -11,8 +11,8 @@
 
 export const site = {
   name: "HAUS 99",
-  phoneLabel: "800 REFINE (733463)",
-  phoneHref: "tel:800733463",
+  phoneLabel: "+971 4 330 0299",
+  phoneHref: "tel:+97143300299",
   email: "sales@refinedubai.com",
   address: "4701, Floor 47, Ubora Tower\nMarasi Drive, Business Bay, Dubai", // two lines in the footer
   // TO CONFIRM: swap for the brochure PDF; until then it opens the register form
@@ -34,7 +34,7 @@ export const hero = {
   title: "A Collection Apart",
   text: "Shaped by sweeping glass facades, generous natural light and an intimate architectural character.",
   tags: ["99 Residences", "Jumeirah Village Triangle", "Handover Q4 2028"],
-  image: "/images/facade-south.jpg", // TO CONFIRM: the hero render in the design is a different view
+  image: "/images/hero.webp", // the full-size hero render (2784px) from Marketing
 };
 
 export const stats = [
@@ -259,7 +259,7 @@ export const privacy = {
     },
     {
       heading: "13. Contact Us",
-      text: "If you have any questions about this Privacy Policy, you can contact us via:\n- Address: Floor 47, Ubora Tower, Marasi Drive, Business Bay, Dubai, United Arab Emirates.\n- Email: info@refinedubai.com\n- Telephone: +971 4 330 0299\n- UAE Toll-Free: 800 REFINE (800 733463)\n- WhatsApp: +971 800 733 463",
+      text: "If you have any questions about this Privacy Policy, you can contact us via:\n- Address: Floor 47, Ubora Tower, Marasi Drive, Business Bay, Dubai, United Arab Emirates.\n- Email: info@refinedubai.com\n- Telephone: +971 4 330 0299\n- UAE Toll-Free: 800 REFINE (800 733463)\n- WhatsApp: +971 4 330 0299",
     },
   ],
 };
@@ -297,7 +297,7 @@ export const cookies = {
     },
     {
       heading: "6. Contact Us",
-      text: "If you have any questions about this Cookie Policy, please contact us at info@refinedubai.com or call 800 REFINE (800 733463).",
+      text: "If you have any questions about this Cookie Policy, please contact us at info@refinedubai.com or call +971 4 330 0299.",
     },
   ],
 };

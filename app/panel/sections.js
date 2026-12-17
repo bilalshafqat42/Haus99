@@ -201,7 +201,7 @@ export const SECTIONS = [
     group: "settings",
     fields: [
       text("phoneLabel", "Phone, as shown", site.phoneLabel),
-      link("phoneHref", "Phone link", site.phoneHref, { helperText: "For example tel:800733463" }),
+      link("phoneHref", "Phone link", site.phoneHref, { helperText: "For example tel:+97143300299" }),
       text("email", "Email", site.email),
       // Was "address": renamed so the office address from the Figma replaces the old saved one
       long("officeAddress", "Address", site.address, { helperText: "Shown on two lines in the footer: put the second line on a new line" }),
@@ -355,6 +355,18 @@ function twoLineAddress(address = "") {
   return lines.replace(/^\s*Office\s+/i, "");
 }
 
+// The 800 number was the default before the sales line (+971 4 330 0299,
+// also on WhatsApp) replaced it; a saved copy of it gets the new number
+const OLD_PHONE_HREFS = ["tel:800733463", "tel:+971800733463"];
+function contactPhone(saved) {
+  if (!OLD_PHONE_HREFS.includes((saved.phoneHref ?? "").replace(/\s/g, ""))) return {};
+  return { phoneLabel: site.phoneLabel, phoneHref: site.phoneHref };
+}
+
+// The 1141px stand-in hero, still saved in older panel copies, gets the full-size render
+const OLD_HERO_IMAGES = ["/images/facade-south.jpg"];
+const heroImage = (saved) => (!saved || OLD_HERO_IMAGES.includes(saved) ? hero.image : saved);
+
 function legalLinks(saved) {
   return saved
     .filter((l) => !/terms/i.test(l.label ?? ""))
@@ -372,9 +384,9 @@ export function buildSiteContent(panel = {}) {
 
   return {
     // Saved panel copy predating the privacy page still links it to "#"
-    site: { ...site, ...v.contact, address: twoLineAddress(v.contact.officeAddress), privacyHref: toPrivacyPage("Privacy policy", v.contact.privacyHref), brochureFile: v.contact.brochureFile || site.brochureFile },
+    site: { ...site, ...v.contact, address: twoLineAddress(v.contact.officeAddress), privacyHref: toPrivacyPage("Privacy policy", v.contact.privacyHref), brochureFile: v.contact.brochureFile || site.brochureFile, ...contactPhone(v.contact) },
     nav: v.navigation.items.filter(isLink),
-    hero: { ...hero, ...v.hero, tags: v.hero.tags.map((t) => t.label).filter(Boolean) },
+    hero: { ...hero, ...v.hero, image: heroImage(v.hero.image), tags: v.hero.tags.map((t) => t.label).filter(Boolean) },
     stats: v.stats.items.filter((s) => s.value && s.label),
     intro: { ...intro, title: v.intro.heading, eyebrow: v.intro.eyebrow, text: v.intro.body },
     project: {
