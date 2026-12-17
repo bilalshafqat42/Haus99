@@ -4,11 +4,11 @@ import Image from "next/image";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import {
+  AUTO_OPEN,
   BROKER_LINKS,
   BUDGET_BRACKETS,
   BUTTON_ORDER_BY_STAGE,
   CALL_NUMBER_OVERRIDE,
-  DEFAULT_COUNTRY,
   HEADER_SUBTITLE,
   PHONE_COUNTRIES,
   PINNED_PHONE_COUNT,
@@ -22,6 +22,7 @@ import {
   WHATSAPP_NUMBER,
   DEMO_WHATSAPP_NUMBER,
   createWhatsAppLink,
+  detectPhoneCountry,
   fillTemplate,
   findLabel,
   getCloseVariant,
@@ -30,6 +31,7 @@ import {
   nextWorkingDayLabel,
   unitTypesFrom,
   validFullPhone,
+  validName,
 } from "./chatFlow";
 import "./chat.css";
 import useClearOfSend from "./useClearOfSend";
@@ -42,9 +44,20 @@ import useClearOfSend from "./useClearOfSend";
  * Dubai: call or WhatsApp now in office hours, a call-back slot outside
  * them, or the brochure for early-stage visitors. English only. GSAP from
  * the original is replaced by CSS transitions.
+ *
+ * The flow follows the Movenpick chat: no intro card (the launcher opens
+ * the conversation itself), the chat opens by itself once a few seconds
+ * after the page loads, and the teaser shows once per visit and fades away.
+ * HAUS 99 keeps its explicit consent tick on the phone step.
  */
 
-const STATE = { CLOSED: "closed", INTRO: "intro", CHAT: "chat" };
+const STATE = { CLOSED: "closed", CHAT: "chat" };
+
+// A failure whose message the server wrote for the visitor (a network error's own text is never shown)
+class ServerMessageError extends Error {}
+
+// sessionStorage: the teaser has been shown in this visit
+const TEASER_SEEN_KEY = "h99-chat-teaser-seen";
 
 const STEP = {
   ROLE: "role",
@@ -94,17 +107,27 @@ const initialMessages = () => [
 ];
 const initialLead = () => ({
   role: "", searchStage: "", unitType: "", budgetBracket: "",
-  company: "", firstName: "", lastName: "", country: DEFAULT_COUNTRY, phoneLocal: "", phone: "", email: "", consent: false,
+  company: "", firstName: "", lastName: "", country: detectPhoneCountry(), phoneLocal: "", phone: "", email: "", consent: false,
 });
 
-function utmFromPage() {
+/*
+ * Campaign attribution sent with the lead, as the Movenpick chat does: the
+ * UTM tags and ad click IDs from the page address, and the page itself
+ * (without its #fragment).
+ */
+const ATTRIBUTION_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "fbclid", "msclkid"];
+function attributionFromPage() {
   const params = new URLSearchParams(window.location.search);
-  const utm = {};
-  for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"]) {
-    if (params.get(key)) utm[key] = params.get(key);
+  const fields = {};
+  for (const key of ATTRIBUTION_KEYS) {
+    if (params.get(key)) fields[key] = params.get(key).slice(0, 200);
   }
-  return utm;
+  fields.page_url = `${window.location.origin}${window.location.pathname}${window.location.search}`.slice(0, 500);
+  return fields;
 }
+
+// The server's caps (app/api/chat-lead/route.js), so nothing typed is cut short there
+const MAX_LENGTH = { company: 120, "first-name": 60, "last-name": 60, email: 200 };
 
 export default function Chat({ residences = [], phoneHref = "" }) {
   const unitTypes = useMemo(() => unitTypesFrom(residences), [residences]);
@@ -124,19 +147,24 @@ export default function Chat({ residences = [], phoneHref = "" }) {
   const [slotState, setSlotState] = useState("idle");
   const [confirmedSlot, setConfirmedSlot] = useState("");
   const [slotDay, setSlotDay] = useState("tomorrow");
-  const [online, setOnline] = useState(true);
+  // Offline until the visitor's clock confirms office hours, so the server render never overclaims
+  const [online, setOnline] = useState(false);
   const [showTeaser, setShowTeaser] = useState(false);
   const [teaserDismissed, setTeaserDismissed] = useState(false);
+  const [teaserLeaving, setTeaserLeaving] = useState(false);
   const [pending, setPending] = useState(null); // the bot's next question, while "typing"
   const typing = pending !== null;
 
   const widgetRef = useRef(null);
   const listRef = useRef(null);
   const toggleRef = useRef(null);
-  const startRef = useRef(null);
   const inputRef = useRef(null);
   const phoneRef = useRef(null);
   const firstRender = useRef(true);
+  // The visitor has opened or closed the chat themselves: it never opens by itself after that
+  const touchedRef = useRef(false);
+  // Opened by itself and not used yet: focus stays where the visitor left it on the page
+  const autoOpenedRef = useRef(false);
 
   const clearOfSend = useClearOfSend();
   const isOpen = state !== STATE.CLOSED;
@@ -183,17 +211,67 @@ export default function Chat({ residences = [], phoneHref = "" }) {
     setConfirmedSlot("");
   }, []);
 
-  const closeWidget = useCallback(() => setState(STATE.CLOSED), []);
+  const closeWidget = useCallback(() => {
+    touchedRef.current = true;
+    autoOpenedRef.current = false;
+    setState(STATE.CLOSED);
+  }, []);
 
+  // Straight into the conversation: no intro card (as Movenpick)
   const toggle = useCallback(() => {
+    touchedRef.current = true;
+    autoOpenedRef.current = false;
     setState((current) => {
       if (current === STATE.CLOSED) {
         trackEvent("chat_open", { trigger: "toggle_button" });
-        return STATE.INTRO;
+        return STATE.CHAT;
       }
       return STATE.CLOSED;
     });
     setShowTeaser(false);
+  }, []);
+
+  /*
+   * Opens the chat by itself, once, AUTO_OPEN.delaySeconds after the page
+   * loads (Movenpick). Never while the cookie notice is up (it sets
+   * data-cookie-banner-open on <html>): the wait starts again once it has
+   * been answered. Skipped when the visitor has already opened or closed the
+   * chat, is typing in a field, or another dialog is open. Focus is not
+   * moved, so it never takes over the keyboard.
+   */
+  useEffect(() => {
+    const root = document.documentElement;
+    let timer;
+    let observer;
+    const start = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(open, AUTO_OPEN.delaySeconds * 1000);
+    };
+    const open = () => {
+      if (touchedRef.current) return;
+      if (root.hasAttribute("data-cookie-banner-open")) {
+        observer?.disconnect();
+        observer = new MutationObserver(() => {
+          if (root.hasAttribute("data-cookie-banner-open")) return;
+          observer.disconnect();
+          start();
+        });
+        observer.observe(root, { attributes: true, attributeFilter: ["data-cookie-banner-open"] });
+        return;
+      }
+      const active = document.activeElement;
+      const typing = active instanceof HTMLElement && (active.matches("input, textarea, select") || active.isContentEditable);
+      if (typing || document.querySelector("dialog[open]")) return;
+      autoOpenedRef.current = true;
+      trackEvent("chat_open", { trigger: "auto_open" });
+      setShowTeaser(false);
+      setState((current) => (current === STATE.CLOSED ? STATE.CHAT : current));
+    };
+    start();
+    return () => {
+      window.clearTimeout(timer);
+      observer?.disconnect();
+    };
   }, []);
 
   /*
@@ -230,10 +308,22 @@ export default function Chat({ residences = [], phoneHref = "" }) {
     return () => document.removeEventListener("keydown", onKey);
   }, [isOpen, closeWidget]);
 
-  // The teaser bubble: after a while on the page, or once the visitor is well into it
+  // The teaser bubble: after a while on the page, or once the visitor is well into it; once per visit
   useEffect(() => {
     if (!TEASER.enabled || isOpen || teaserDismissed) return undefined;
-    const reveal = () => setShowTeaser(true);
+    try {
+      if (window.sessionStorage.getItem(TEASER_SEEN_KEY)) return undefined;
+    } catch {
+      // Storage blocked: the teaser shows as usual
+    }
+    const reveal = () => {
+      setShowTeaser(true);
+      try {
+        window.sessionStorage.setItem(TEASER_SEEN_KEY, "1");
+      } catch {
+        // See above
+      }
+    };
     const timer = window.setTimeout(reveal, TEASER.delaySeconds * 1000);
     const onScroll = () => {
       const scrollable = document.documentElement.scrollHeight - window.innerHeight;
@@ -246,14 +336,32 @@ export default function Chat({ residences = [], phoneHref = "" }) {
     };
   }, [isOpen, teaserDismissed]);
 
-  // Focus follows the widget: the start button, the text field, or back to the launcher
+  // The teaser leaves by itself after TEASER.visibleSeconds, fading out first
+  useEffect(() => {
+    if (!showTeaser) return undefined;
+    let removeTimer;
+    const timer = window.setTimeout(() => {
+      setTeaserLeaving(true);
+      removeTimer = window.setTimeout(() => {
+        setShowTeaser(false);
+        setTeaserDismissed(true);
+      }, 320);
+    }, TEASER.visibleSeconds * 1000);
+    return () => {
+      window.clearTimeout(timer);
+      window.clearTimeout(removeTimer);
+    };
+  }, [showTeaser]);
+
+  // Focus follows the widget: the text field, the answers, or back to the launcher
   useLayoutEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
       return;
     }
-    if (state === STATE.INTRO) startRef.current?.focus();
-    else if (state === STATE.CHAT && showComposer) requestAnimationFrame(() => inputRef.current?.focus());
+    // Opened by itself: leave the visitor's focus on the page until they use the chat
+    if (state === STATE.CHAT && autoOpenedRef.current) return;
+    if (state === STATE.CHAT && showComposer) requestAnimationFrame(() => inputRef.current?.focus());
     else if (state === STATE.CHAT && step === STEP.PHONE) requestAnimationFrame(() => phoneRef.current?.focus());
     // The answer buttons replace the one just pressed: keep keyboard users in the conversation
     else if (state === STATE.CHAT && !typing && step !== STEP.SUBMITTING)
@@ -295,6 +403,7 @@ export default function Chat({ residences = [], phoneHref = "" }) {
       try {
         const response = await fetch("/api/chat-lead", {
           method: "POST",
+          signal: AbortSignal.timeout?.(20000),
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             intent: finalLead.role,
@@ -307,11 +416,11 @@ export default function Chat({ residences = [], phoneHref = "" }) {
             phone: finalLead.phone,
             email: finalLead.email,
             consent: finalLead.consent,
-            ...utmFromPage(),
+            ...attributionFromPage(),
           }),
         });
         const result = await response.json().catch(() => null);
-        if (!response.ok || !result?.success) throw new Error(result?.message || STRINGS.errorFallback);
+        if (!response.ok || !result?.success) throw new ServerMessageError(result?.message || STRINGS.errorFallback);
 
         setReference(result.reference ?? "");
         setDemo(Boolean(result.demo));
@@ -321,7 +430,7 @@ export default function Chat({ residences = [], phoneHref = "" }) {
         reply(fillTemplate(STRINGS.thanksLine, { first_name: finalLead.firstName }), STEP.CLOSE);
         trackEvent("chat_lead", { search_stage: finalLead.searchStage, role: finalLead.role });
       } catch (error) {
-        setSubmissionError(error instanceof Error ? error.message : STRINGS.errorFallback);
+        setSubmissionError(error instanceof ServerMessageError ? error.message : STRINGS.errorFallback);
         setStep(STEP.ERROR);
       }
     },
@@ -333,7 +442,7 @@ export default function Chat({ residences = [], phoneHref = "" }) {
     const value = inputValue.trim();
     if (step === STEP.EMAIL && !EMAIL.test(value)) return setFieldError(STRINGS.emailError);
     if (step === STEP.COMPANY && value.length < 2) return setFieldError(STRINGS.companyError);
-    if ((step === STEP.FIRST_NAME || step === STEP.LAST_NAME) && value.length < 2) return setFieldError(STRINGS.nameError);
+    if ((step === STEP.FIRST_NAME || step === STEP.LAST_NAME) && !validName(value)) return setFieldError(STRINGS.nameError);
 
     say("visitor", value);
     setInputValue("");
@@ -374,7 +483,7 @@ export default function Chat({ residences = [], phoneHref = "" }) {
   };
 
   const onEditDetails = () => {
-    setLead((current) => ({ ...current, company: "", firstName: "", lastName: "", country: DEFAULT_COUNTRY, phoneLocal: "", phone: "", email: "", consent: false }));
+    setLead((current) => ({ ...current, company: "", firstName: "", lastName: "", country: detectPhoneCountry(), phoneLocal: "", phone: "", email: "", consent: false }));
     setInputValue("");
     setFieldError("");
     setSubmissionError("");
@@ -387,15 +496,16 @@ export default function Chat({ residences = [], phoneHref = "" }) {
     try {
       const response = await fetch("/api/chat-slot", {
         method: "POST",
+        signal: AbortSignal.timeout?.(20000),
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ reference, slotLabel, firstName: lead.firstName, lastName: lead.lastName, phone: lead.phone, email: lead.email }),
       });
       const result = await response.json().catch(() => null);
-      if (!response.ok || !result?.success) throw new Error();
+      if (!response.ok || !result?.success) throw new ServerMessageError(result?.message || STRINGS.errorFallback);
       setConfirmedSlot(slotLabel);
       setSlotState("confirmed");
-    } catch {
-      setFieldError(STRINGS.errorFallback);
+    } catch (error) {
+      setFieldError(error instanceof ServerMessageError ? error.message : STRINGS.errorFallback);
       setSlotState("idle");
     }
   };
@@ -517,7 +627,7 @@ export default function Chat({ residences = [], phoneHref = "" }) {
     if (typing) {
       return (
         <div className="h99-chat-message" data-type="bot">
-          <span className={`$"h99-chat-bubble" $"h99-chat-typing"`} role="status" aria-label={STRINGS.typingLabel}>
+          <span className="h99-chat-bubble h99-chat-typing" role="status" aria-label={STRINGS.typingLabel}>
             <i />
             <i />
             <i />
@@ -638,31 +748,15 @@ export default function Chat({ residences = [], phoneHref = "" }) {
   const status = online ? STRINGS.onlineBadge : STRINGS.offlineBadge;
 
   return (
-    <div ref={widgetRef} className="h99-chat-widget" data-state={state} data-clear={clearOfSend}>
-      <div className="h99-chat-intro" aria-hidden={state !== STATE.INTRO} inert={state !== STATE.INTRO}>
-        <span className="h99-chat-intro-mark" aria-hidden="true">
-          <Image src="/brand/monogram.png" alt="" width={44} height={41} />
-        </span>
-        <span className="h99-chat-status">
-          <span className="h99-chat-dot" data-online={online} aria-hidden="true" />
-          {status}
-        </span>
-        <p className="h99-chat-intro-title">{STRINGS.introTitle}</p>
-        <p className="h99-chat-intro-text">{STRINGS.introSubtitle}</p>
-        <button
-          ref={startRef}
-          type="button"
-          className="h99-chat-primary-button"
-          onClick={() => {
-            if (startRef.current === document.activeElement) startRef.current.blur();
-            setState(STATE.CHAT);
-          }}
-        >
-          <span>{STRINGS.textUsButton}</span>
-          <Chevron />
-        </button>
-      </div>
-
+    <div
+      ref={widgetRef}
+      className="h99-chat-widget"
+      data-state={state}
+      data-clear={clearOfSend}
+      // Once the visitor uses a chat that opened by itself, focus follows the conversation as usual
+      onPointerDownCapture={() => (autoOpenedRef.current = false)}
+      onKeyDownCapture={() => (autoOpenedRef.current = false)}
+    >
       <div
         className="h99-chat-panel"
         role="dialog"
@@ -723,7 +817,8 @@ export default function Chat({ residences = [], phoneHref = "" }) {
         </div>
 
         {showComposer && textField && !typing && (
-          <form className="h99-chat-composer" onSubmit={onTextAnswer}>
+          // noValidate: the chat shows its own error line, not the browser's popup
+          <form className="h99-chat-composer" onSubmit={onTextAnswer} noValidate>
             <input
               ref={inputRef}
               key={step}
@@ -735,7 +830,7 @@ export default function Chat({ residences = [], phoneHref = "" }) {
               aria-invalid={Boolean(fieldError)}
               autoComplete={textField.autoComplete}
               inputMode={textField.type === "email" ? "email" : undefined}
-              maxLength={120}
+              maxLength={MAX_LENGTH[step] ?? 120}
               onChange={(event) => {
                 setInputValue(event.target.value);
                 setFieldError("");
@@ -749,8 +844,19 @@ export default function Chat({ residences = [], phoneHref = "" }) {
       </div>
 
       {showTeaser && !isOpen && (
-        <div className="h99-chat-teaser">
-          <button type="button" className="h99-chat-teaser-text" onClick={() => { setShowTeaser(false); setTeaserDismissed(true); trackEvent("chat_open", { trigger: "teaser" }); setState(STATE.INTRO); }}>
+        <div className="h99-chat-teaser" data-leaving={teaserLeaving || undefined}>
+          <button
+            type="button"
+            className="h99-chat-teaser-text"
+            onClick={() => {
+              setShowTeaser(false);
+              setTeaserDismissed(true);
+              touchedRef.current = true;
+              autoOpenedRef.current = false;
+              trackEvent("chat_open", { trigger: "teaser" });
+              setState(STATE.CHAT);
+            }}
+          >
             {TEASER.text}
           </button>
           <button type="button" className="h99-chat-teaser-dismiss" aria-label={STRINGS.dismissTeaserAria} onClick={() => { setShowTeaser(false); setTeaserDismissed(true); }}>

@@ -7,7 +7,9 @@
  * budgetBracket, company) and a reference the visitor is shown, which a
  * later viewing-slot booking (/api/chat-slot) sends back. Unlike the form,
  * the chat asks for explicit consent with a checkbox, and this route
- * refuses a lead without it.
+ * refuses a lead without it. Like the Movenpick chat's leads, it also
+ * carries the campaign attribution: UTM tags, ad click IDs (gclid, fbclid,
+ * msclkid) and the page URL.
  */
 import {
   chatDemoMode,
@@ -18,8 +20,8 @@ import {
   newLeadReference,
   readLeadJson,
   sendLeadToPanel,
+  attributionFrom,
   text,
-  utmFrom,
   validPhone,
 } from "../_lib/leads";
 
@@ -93,7 +95,8 @@ export async function POST(request) {
       language: "en",
       // Given with the chat's own checkbox, which the visitor ticks
       consent: true,
-      ...utmFrom(body),
+      // UTM tags, ad click IDs and the page URL, when the chat sends them
+      ...attributionFrom(body),
     },
     ip,
   );

@@ -1,6 +1,7 @@
 /*
  * The chat widget's script and settings, adapted from the Oceara Parkview
- * site's chat. English only. The unit types come from the residences list
+ * site's chat, with the same flow as the Movenpick site's chat (steps,
+ * order, branching and close screens). English only. The unit types come from the residences list
  * (panel-editable), so the chat always offers what the page shows.
  */
 
@@ -54,6 +55,49 @@ export const PHONE_COUNTRIES = [
 export const PINNED_PHONE_COUNT = 6;
 export const DEFAULT_COUNTRY = "AE";
 
+/*
+ * Which country the phone step starts on, as on the Movenpick site, without
+ * asking the visitor for anything: the device time zone, then the region in
+ * the browser's language list (en-GB is GB), then the UAE. Only countries in
+ * the picker; the visitor can always change it.
+ */
+const TIME_ZONE_COUNTRIES = {
+  "Asia/Dubai": "AE", "Asia/Riyadh": "SA", "Europe/London": "GB", "Asia/Kolkata": "IN", "Asia/Calcutta": "IN",
+  "Europe/Moscow": "RU", "Africa/Cairo": "EG", "Australia/Sydney": "AU", "Australia/Melbourne": "AU",
+  "Australia/Brisbane": "AU", "Australia/Perth": "AU", "Asia/Bahrain": "BH", "America/Toronto": "CA",
+  "America/Vancouver": "CA", "Asia/Shanghai": "CN", "Europe/Paris": "FR", "Europe/Berlin": "DE", "Asia/Tehran": "IR",
+  "Europe/Rome": "IT", "Asia/Amman": "JO", "Asia/Almaty": "KZ", "Asia/Kuwait": "KW", "Asia/Beirut": "LB",
+  "Europe/Amsterdam": "NL", "Africa/Lagos": "NG", "Asia/Muscat": "OM", "Asia/Karachi": "PK", "Asia/Manila": "PH",
+  "Asia/Qatar": "QA", "Africa/Johannesburg": "ZA", "Europe/Madrid": "ES", "Europe/Zurich": "CH",
+  "Europe/Istanbul": "TR", "Europe/Kyiv": "UA", "Europe/Kiev": "UA", "America/New_York": "US",
+  "America/Chicago": "US", "America/Denver": "US", "America/Phoenix": "US", "America/Los_Angeles": "US",
+};
+
+const knownCountry = (code) => (PHONE_COUNTRIES.some((country) => country.code === code) ? code : null);
+
+export function pickPhoneCountry({ timeZone, languages = [], fallback = DEFAULT_COUNTRY } = {}) {
+  const fromZone = knownCountry(TIME_ZONE_COUNTRIES[timeZone]);
+  if (fromZone) return fromZone;
+  for (const tag of languages) {
+    const match = /^[a-z]{2,3}(?:-[A-Za-z]{4})?-([A-Za-z]{2})$/i.exec(String(tag).trim());
+    const fromLanguage = match && knownCountry(match[1].toUpperCase());
+    if (fromLanguage) return fromLanguage;
+  }
+  return fallback;
+}
+
+/** The same, reading this device; the UAE on the server. */
+export function detectPhoneCountry() {
+  if (typeof window === "undefined") return DEFAULT_COUNTRY;
+  let timeZone;
+  try {
+    timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  } catch {
+    timeZone = undefined;
+  }
+  return pickPhoneCountry({ timeZone, languages: navigator.languages ?? [navigator.language] });
+}
+
 /** The full number from the picker and the local part ("Other" expects the code typed in). */
 export function joinPhone(countryCode, local) {
   const trimmed = local.trim();
@@ -71,19 +115,36 @@ export function validFullPhone(value) {
 // The short pause with a typing indicator before each reply (none with reduced motion)
 export const TYPING_MS = 550;
 
+/* Two characters and at least one letter, in any script (as Movenpick). */
+export function validName(value) {
+  return value.trim().length >= 2 && /\p{L}/u.test(value);
+}
+
+/*
+ * The chat opens by itself this long after the page loads, once, unless the
+ * visitor has already opened or closed it, is typing, or the cookie notice
+ * is still up (Movenpick waits for the cookie answer the same way).
+ */
+export const AUTO_OPEN = { delaySeconds: 6 };
+
 export const TEASER = {
   enabled: true,
   delaySeconds: 15,
   scrollPercent: 40,
+  // Shown once per visit, then it fades away by itself after this long
+  visibleSeconds: 8,
   text: "Would you like the HAUS 99 payment plan?",
 };
 
-// Dubai working week
+/*
+ * Dubai working week, 9am to 5pm Monday to Friday: the Refine sales hours
+ * the Movenpick chat uses (this was 9am to 6pm before).
+ */
 export const BUSINESS_HOURS = {
   timezone: "Asia/Dubai",
   workdays: [1, 2, 3, 4, 5],
   start: "09:00",
-  end: "18:00",
+  end: "17:00",
 };
 
 export const ROLES = [
@@ -135,7 +196,7 @@ export const BUTTON_ORDER_BY_STAGE = {
 
 export const SLOT_WINDOWS = [
   { id: "morning", label: "10am to 12pm" },
-  { id: "afternoon", label: "4pm to 6pm" },
+  { id: "afternoon", label: "3pm to 5pm" },
 ];
 
 // Refine-wide links for agents (not specific to any one project)
@@ -155,9 +216,6 @@ export const STRINGS = {
   agentName: "Refine",
   onlineBadge: "We are online",
   offlineBadge: "We reply from 9am",
-  introTitle: "Talk to us",
-  introSubtitle: "Prices, availability and the payment plan, in under a minute.",
-  textUsButton: "Start chat",
   closeChatAria: "Close chat",
   dismissTeaserAria: "Dismiss",
   openChatAria: "Open chat",
@@ -169,7 +227,7 @@ export const STRINGS = {
     "Answer a few quick questions and we will send you prices, the payment plan and a direct line to our team. It takes under a minute.",
   roleQuestion: "I am here as a:",
 
-  stageQuestion: "What best describes where you are?",
+  stageQuestion: "What best describes your current buying intent?",
   stageQuestionBroker: "Do you have a client for HAUS 99 right now?",
   bedroomsQuestion: "Which home are you interested in?",
   bedroomsQuestionBroker: "Which homes are your clients asking for?",
@@ -186,7 +244,7 @@ export const STRINGS = {
   lastNameFieldLabel: "Last name",
   firstNamePlaceholder: "First name",
   lastNamePlaceholder: "Last name",
-  nameError: "Please enter at least 2 letters.",
+  nameError: "Please enter your name (at least 2 letters).",
 
   phoneQuestion: "And your phone number?",
   phoneFieldLabel: "Phone number",
@@ -212,10 +270,10 @@ export const STRINGS = {
   callButtonLabel: "Call now",
   whatsappButtonLabel: "WhatsApp",
 
-  scheduleText: "Our team is available Monday to Friday, 9am to 6pm Dubai time. When should we call you?",
+  scheduleText: "Our team is available Monday to Friday, 9am to 5pm Dubai time. When should we call you?",
   slotAnytimeLabel: "Any time",
   slotConfirmText: "Booked. We will call you {{slot_label}}.",
-  scheduleWhatsappLabel: "Message us on WhatsApp",
+  scheduleWhatsappLabel: "Message us, we reply from 9am",
 
   nurtureText: "We will send you the HAUS 99 brochure and payment plan on WhatsApp.",
   nurtureTextBroker: "We will send you the broker pack, with the brochure, payment plan and registration link, on WhatsApp.",

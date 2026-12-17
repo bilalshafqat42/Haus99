@@ -4,11 +4,16 @@ import assert from "node:assert/strict";
 import { POST as leadPOST, checkChatLead } from "../app/api/chat-lead/route.js";
 import { POST as slotPOST } from "../app/api/chat-slot/route.js";
 import {
+  BUSINESS_HOURS,
+  SLOT_WINDOWS,
   getCloseVariant,
   isWithinBusinessHours,
   joinPhone,
+  nextWorkingDayLabel,
+  pickPhoneCountry,
   unitTypesFrom,
   validFullPhone,
+  validName,
 } from "../app/components/chat/chatFlow.js";
 
 /*
@@ -141,11 +146,68 @@ test("close variant follows the stage and the office hours", () => {
   assert.equal(getCloseVariant("not_planning", false), "nurture");
 });
 
-test("office hours are Monday to Friday, 9am to 6pm in Dubai", () => {
-  // 05:00 and 15:00 UTC are 09:00 and 19:00 in Dubai
+test("office hours are Monday to Friday, 9am to 5pm in Dubai (the Movenpick hours)", () => {
+  // Dubai is UTC+4
+  assert.equal(BUSINESS_HOURS.end, "17:00");
+  assert.equal(isWithinBusinessHours(undefined, new Date("2026-12-14T04:59:00Z")), false); // Monday 8:59am
   assert.equal(isWithinBusinessHours(undefined, new Date("2026-12-14T05:00:00Z")), true); // Monday 9am
-  assert.equal(isWithinBusinessHours(undefined, new Date("2026-12-14T15:00:00Z")), false); // Monday 7pm
+  assert.equal(isWithinBusinessHours(undefined, new Date("2026-12-14T12:59:00Z")), true); // Monday 4:59pm
+  assert.equal(isWithinBusinessHours(undefined, new Date("2026-12-14T13:00:00Z")), false); // Monday 5pm
   assert.equal(isWithinBusinessHours(undefined, new Date("2026-12-19T08:00:00Z")), false); // Saturday noon
+});
+
+test("call-back windows sit inside office hours, on the next working day", () => {
+  assert.deepEqual(SLOT_WINDOWS.map((w) => w.label), ["10am to 12pm", "3pm to 5pm"]);
+  assert.equal(nextWorkingDayLabel(undefined, new Date("2026-12-14T03:00:00Z")), "today"); // Monday 7am
+  assert.equal(nextWorkingDayLabel(undefined, new Date("2026-12-14T14:00:00Z")), "tomorrow"); // Monday 6pm
+  assert.equal(nextWorkingDayLabel(undefined, new Date("2026-12-18T14:00:00Z")), "on Monday"); // Friday 6pm
+});
+
+test("the phone step starts on the visitor's country from time zone, then language, then the UAE", () => {
+  assert.equal(pickPhoneCountry({ timeZone: "Europe/London" }), "GB");
+  assert.equal(pickPhoneCountry({ timeZone: "Asia/Riyadh", languages: ["en-GB"] }), "SA");
+  assert.equal(pickPhoneCountry({ timeZone: "Etc/UTC", languages: ["en", "de-DE"] }), "DE");
+  assert.equal(pickPhoneCountry({ timeZone: "Asia/Tokyo", languages: ["ja-JP"] }), "AE"); // not in the picker
+  assert.equal(pickPhoneCountry({}), "AE");
+});
+
+test("names need two characters and a letter, in any script", () => {
+  assert.equal(validName("Al"), true);
+  assert.equal(validName("محمد"), true);
+  assert.equal(validName("A"), false);
+  assert.equal(validName("12"), false);
+  assert.equal(validName("  "), false);
+});
+
+test("the chat lead carries click IDs and the page URL; a non-web page URL is dropped", async () => {
+  process.env.CONTENT_API_URL = "https://panel.example";
+  process.env.CONTENT_API_TOKEN = "test-token";
+  const extra = { gclid: "g-1", fbclid: "f-1", msclkid: "m-1", page_url: "https://haus99.example/?utm_source=x" };
+  assert.equal((await leadPOST(request("/api/chat-lead", { ...buyer, ...extra }))).status, 200);
+  const sent = JSON.parse(calls[0].init.body);
+  assert.equal(sent.gclid, "g-1");
+  assert.equal(sent.fbclid, "f-1");
+  assert.equal(sent.msclkid, "m-1");
+  assert.equal(sent.page_url, extra.page_url);
+  assert.equal((await leadPOST(request("/api/chat-lead", { ...buyer, page_url: "javascript:alert(1)" }))).status, 200);
+  assert.equal(JSON.parse(calls[1].init.body).page_url, undefined);
+});
+
+test("demo mode: the lead and the slot are answered but nothing is sent", async () => {
+  const savedEnv = { SITE_URL: process.env.SITE_URL, CHAT_LEADS_LIVE: process.env.CHAT_LEADS_LIVE };
+  try {
+    delete process.env.CHAT_LEADS_LIVE;
+    process.env.SITE_URL = "https://stg-haus99.refinedubai.com";
+    process.env.CONTENT_API_URL = "https://panel.example";
+    process.env.CONTENT_API_TOKEN = "test-token";
+    const lead = await (await leadPOST(request("/api/chat-lead", buyer))).json();
+    assert.equal(lead.demo, true);
+    const slot = await slotPOST(request("/api/chat-slot", { reference: lead.reference, slotLabel: "tomorrow 3pm to 5pm", firstName: "Test", lastName: "Visitor", phone: buyer.phone, email: buyer.email }));
+    assert.equal((await slot.json()).demo, true);
+    assert.equal(calls.length, 0);
+  } finally {
+    for (const [k, v] of Object.entries(savedEnv)) v === undefined ? delete process.env[k] : (process.env[k] = v);
+  }
 });
 
 test("phone numbers join the picked code and drop a leading zero", () => {

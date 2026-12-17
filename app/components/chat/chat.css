@@ -78,9 +78,8 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Cards (intro and chat)                                             */
+/* Chat card                                                          */
 /* ------------------------------------------------------------------ */
-.h99-chat-intro,
 .h99-chat-panel {
   display: none;
   flex-direction: column;
@@ -89,7 +88,6 @@
   box-shadow: 0 24px 48px rgba(31, 27, 24, 0.18), 0 4px 12px rgba(31, 27, 24, 0.06);
   transform-origin: right bottom;
 }
-.h99-chat-widget[data-state="intro"] .h99-chat-intro,
 .h99-chat-widget[data-state="chat"] .h99-chat-panel {
   display: flex;
   animation: rise 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -99,33 +97,8 @@
   to { opacity: 1; transform: none; }
 }
 
-.h99-chat-intro {
-  width: min(300px, calc(100vw - 2 * var(--float-edge)));
-  padding: 28px 24px 24px;
-  background: var(--cream);
-  gap: 0;
-}
-.h99-chat-intro-mark { display: block; margin-bottom: 18px; line-height: 0; }
-.h99-chat-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 11px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--brown);
-  margin-bottom: 14px;
-}
 .h99-chat-dot { width: 7px; height: 7px; border-radius: 50%; background: #9a8f84; flex: none; }
 .h99-chat-dot[data-online="true"] { background: #4f8a4a; box-shadow: 0 0 0 3px rgba(79, 138, 74, 0.18); }
-.h99-chat-intro-title {
-  font-family: var(--serif);
-  font-size: 26px;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  margin: 0 0 10px;
-}
-.h99-chat-intro-text { font-size: 14px; line-height: 1.6; margin: 0 0 22px; color: rgba(31, 27, 24, 0.78); }
 
 .h99-chat-panel {
   width: min(372px, calc(100vw - 2 * var(--float-edge)));
@@ -263,7 +236,6 @@
 .h99-chat-primary-button:hover { background: #3a3430; border-color: #3a3430; }
 .h99-chat-secondary-button { background: transparent; color: var(--ink); }
 .h99-chat-secondary-button:hover { background: var(--ink); color: var(--white); }
-.h99-chat-intro .h99-chat-primary-button { width: 100%; justify-content: space-between; }
 
 .h99-chat-actions { display: flex; flex-direction: column; gap: 8px; }
 .h99-chat-actions:empty { display: none; }
@@ -389,6 +361,8 @@
   box-shadow: 0 12px 28px rgba(31, 27, 24, 0.16);
   animation: rise 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
+/* Fades out by itself after a few seconds (see TEASER.visibleSeconds) */
+.h99-chat-teaser[data-leaving] { opacity: 0; transform: translateY(6px); transition: opacity 0.3s, transform 0.3s; }
 .h99-chat-teaser-text {
   flex: 1;
   padding: 14px 4px 14px 16px;

@@ -125,6 +125,22 @@ export function utmFrom(body) {
 }
 
 /*
+ * The chat's campaign attribution (as the Movenpick chat sends it): the UTM
+ * tags, the ad click IDs (Google, Meta, Microsoft) and the page the chat was
+ * used on. The page must be an http(s) address; anything else is dropped.
+ */
+export function attributionFrom(body) {
+  const fields = utmFrom(body);
+  for (const key of ["gclid", "fbclid", "msclkid"]) {
+    const value = text(body[key]);
+    if (value) fields[key] = value;
+  }
+  const pageUrl = text(body.page_url, 500);
+  if (/^https?:\/\/[^\s]+$/i.test(pageUrl)) fields.page_url = pageUrl;
+  return fields;
+}
+
+/*
  * To the Refine Admin panel's Leads page (POST /api/v1/leads), with the same
  * site key the site reads its content with. The panel stores the lead and
  * routes it (email, CRM webhook) as set in Website Settings. Besides the
