@@ -113,3 +113,12 @@ test("contact and hero: the old 800 number and stand-in hero saved in the panel 
   assert.equal(custom.site.phoneHref, "tel:+97140000000");
   assert.equal(custom.hero.image, "/uploads/new-hero.jpg");
 });
+
+test("carousel and amenities: saved stand-in images get the full-size renders, uploads are kept", () => {
+  const { project, amenities } = buildSiteContent({
+    project: { slides: [{ image: "/images/facade-south.jpg", caption: "A" }, { image: "/uploads/mine.jpg", caption: "B" }] },
+    amenities: { items: [{ title: "Pool", text: "", image: "/images/amenity-pool.jpg" }, { title: "Lobby", text: "", image: "/images/amenity-lobby.jpg" }] },
+  });
+  assert.deepEqual(project.slides.map((s) => s.image), ["/images/exterior.webp", "/uploads/mine.jpg"]);
+  assert.deepEqual(amenities.items.map((a) => a.image), ["/images/amenity-pool.webp", "/images/lobby.webp"]);
+});

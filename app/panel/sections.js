@@ -393,9 +393,9 @@ export function buildSiteContent(panel = {}) {
       ...project,
       ...v.project,
       // Saved panel copies still carry slide 1's old caption; the Figma's replaces it
-      slides: v.project.slides.map((s) =>
-        s.caption === "A Facade from the South Street" ? { ...s, caption: "Sweeping Glass Facades" } : s
-      ),
+      slides: v.project.slides
+        .map((s) => (s.caption === "A Facade from the South Street" ? { ...s, caption: "Sweeping Glass Facades" } : s))
+        .map((s) => ({ ...s, image: defaults.STAND_IN_IMAGES.slides[s.image] ?? s.image })),
     },
     residences: {
       ...residences,
@@ -409,7 +409,11 @@ export function buildSiteContent(panel = {}) {
       items: v.residences.types.map((item) => ({ ...item, image: defaults.residenceImage(item.name, item.image) })),
     },
     paymentPlan: { ...paymentPlan, eyebrow: v.paymentPlan.eyebrow, title: v.paymentPlan.title, text: v.paymentPlan.summary, steps: v.paymentPlan.instalments },
-    amenities: { ...amenities, ...v.amenities },
+    amenities: {
+      ...amenities,
+      ...v.amenities,
+      items: (v.amenities.items ?? amenities.items).map((a) => ({ ...a, image: defaults.STAND_IN_IMAGES.amenities[a.image] ?? a.image })),
+    },
     location: {
       ...location,
       ...v.location,

@@ -204,17 +204,20 @@ main:focus { outline: none; }
   text-indent: 0.18em;
 }
 .btn:disabled { opacity: 0.6; cursor: wait; }
-.btn-sm { min-height: 40px; padding-inline: 24px; font-size: 11px; }
+/* Two CTA sizes only, the same on every page and section: .btn (54px high,
+   40px each side, 12px) and .btn-sm (44px, 24px, 11px). Sections may set a
+   width, never their own height, padding or type. */
+.btn-sm { min-height: 44px; padding-inline: 24px; font-size: 11px; }
 .btn-block { width: 100%; }
 .btn-gold { background: var(--gold); color: var(--ink); }
 .btn-gold:hover { background: #b8864c; }
 .btn-outline { border-color: rgba(255, 255, 255, 0.85); color: var(--white); }
 .btn-outline:hover { background: var(--white); color: var(--ink); }
-.btn-green { background: var(--green); color: var(--white); min-height: 52px; padding-inline: 32px; }
+.btn-green { background: var(--green); color: var(--white); }
 .btn-green:hover { background: var(--green-deep); }
 .btn-dark { background: var(--ink); color: var(--white); }
 .btn-dark:hover { background: #3a3430; }
-.btn-light { background: var(--sand); color: var(--ink); min-height: 60px; }
+.btn-light { background: var(--sand); color: var(--ink); }
 .btn-light:hover { background: var(--white); }
 
 /* ------------------------------------------------------------------ */
@@ -796,7 +799,6 @@ button.distance-row:hover, button.distance-row[aria-pressed="true"] { color: var
 button.distance-row:hover .distance-time,
 button.distance-row[aria-pressed="true"] .distance-time { color: var(--brown); }
 button.distance-row[aria-pressed="true"] .distance-icon { background: var(--gold); color: var(--ink); }
-.location .btn-dark { min-height: 52px; font-size: 13px; }
 .map-note { position: absolute; right: 16px; bottom: 10px; font-size: 12px; color: var(--muted); }
 /* Clear of the Mapbox attribution button in the bottom-right corner */
 .location:has(.map-live) .map-note { right: 52px; bottom: 14px; }
@@ -858,7 +860,7 @@ button.distance-row[aria-pressed="true"] .distance-icon { background: var(--gold
 @media (min-width: 900px) {
   .enquiry-form { grid-template-columns: repeat(3, 1fr); gap: 40px; align-items: end; }
   /* Send sits on its own row under the three fields */
-  .enquiry-form .btn { grid-column: 1 / -1; justify-self: center; width: 220px; margin-top: 8px; }
+  .enquiry-form .btn { grid-column: 1 / -1; justify-self: center; margin-top: 8px; }
   .enquiry-form.has-errors .btn { margin-top: 32px; }
 }
 .field span {
@@ -896,7 +898,6 @@ button.distance-row[aria-pressed="true"] .distance-icon { background: var(--gold
 @media (min-width: 900px) {
   .field .field-error { position: absolute; top: 100%; left: 0; right: 0; }
 }
-.enquiry-form .btn-light { padding-inline: 0; }
 .form-status { grid-column: 1 / -1; font-size: 12px; color: rgba(255, 255, 255, 0.8); }
 /* Empty: out of the layout but still in the accessibility tree, so screen
    readers announce the message when it arrives (a live region that appears
@@ -1124,7 +1125,6 @@ main.not-found:not(.thanks) { min-height: 80vh; padding-top: calc(72px + 64px); 
 
   /* Register */
   .register { padding-block: 112px 100px; }
-  .enquiry-form .btn { width: 130px; }
 
   /* Footer */
   /* Desktop order: Explore, Legal, then Contact on the right */
@@ -1170,7 +1170,7 @@ html[data-consent-decided] .cookie-banner:not(.is-managing) { display: none; }
 .cookie-switch:disabled { cursor: not-allowed; opacity: 0.6; }
 .cookie-switch:focus-visible, .cookie-more:focus-visible, .cookie-banner .btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .cookie-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
-.cookie-actions .btn, .cookie-save { min-height: 44px; padding-inline: 12px; width: 100%; }
+.cookie-actions .btn, .cookie-save { width: 100%; }
 .cookie-save { margin-top: 12px; }
 .cookie-more { margin-top: 16px; padding: 4px 0; background: none; border: 0; font-size: 14px; cursor: pointer; }
 @media (max-width: 599px) {

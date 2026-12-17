@@ -60,12 +60,12 @@ export const intro = {
 export const project = {
   eyebrow: "The project",
   title: "Just 99. Each with more to offer.",
-  // Slide 1's caption is from the Figma. TO CONFIRM: 2 to 5 describe the stand-in images
+  // The HAUS 99 renders (1920px); slide 1's caption is from the Figma
   slides: [
-    { image: "/images/facade-south.jpg", caption: "Sweeping Glass Facades" },
-    { image: "/images/amenity-pool.jpg", caption: "The Rooftop Pool" },
-    { image: "/images/amenity-podium.jpg", caption: "The Landscaped Podium" },
-    { image: "/images/amenity-lobby.jpg", caption: "The Double-Height Lobby" },
+    { image: "/images/exterior.webp", caption: "Sweeping Glass Facades" },
+    { image: "/images/amenity-pool.webp", caption: "The Rooftop Pool" },
+    { image: "/images/amenity-podium.webp", caption: "The Landscaped Podium" },
+    { image: "/images/lobby-reception.webp", caption: "The Double-Height Lobby" },
     { image: "/images/residence-bedroom.webp", caption: "A Residence Interior" },
   ],
 };
@@ -81,6 +81,24 @@ const SHARED_RESIDENCE_IMAGE = "/images/residence-bedroom.webp";
 const OLD_SHARED_IMAGES = [SHARED_RESIDENCE_IMAGE, "/images/residence-bedroom.jpg"];
 
 /** The image for a residence type: an uploaded one wins, then the type's own render, then the shared one. */
+/*
+ * The low-resolution stand-ins cut from the Figma, and the render now in
+ * their place. Saved panel copies still naming a stand-in get the render.
+ */
+export const STAND_IN_IMAGES = {
+  slides: {
+    "/images/facade-south.jpg": "/images/exterior.webp",
+    "/images/amenity-pool.jpg": "/images/amenity-pool.webp",
+    "/images/amenity-podium.jpg": "/images/amenity-podium.webp",
+    "/images/amenity-lobby.jpg": "/images/lobby-reception.webp",
+  },
+  amenities: {
+    "/images/amenity-pool.jpg": "/images/amenity-pool.webp",
+    "/images/amenity-podium.jpg": "/images/amenity-garden.webp",
+    "/images/amenity-lobby.jpg": "/images/lobby.webp",
+  },
+};
+
 export function residenceImage(name, image) {
   if (image && !OLD_SHARED_IMAGES.includes(image)) return image;
   return RESIDENCE_IMAGES[name] ?? SHARED_RESIDENCE_IMAGE;
@@ -127,9 +145,9 @@ export const amenities = {
   text: "Spanning two thoughtfully curated levels, the amenity collection extends your living space into an effortless world of leisure, wellness and quiet connection.",
   // TO CONFIRM: the design counts five amenities but only three are visible
   items: [
-    { title: "Infinity Pool", text: "A rooftop pool and sun deck with the skyline beyond.", image: "/images/amenity-pool.jpg" },
-    { title: "Landscaped Podium", text: "Gardens, a yoga deck and a sunken fire pit lounge.", image: "/images/amenity-podium.jpg" },
-    { title: "Double-Height Lobby", text: "An attended arrival with direct lift access.", image: "/images/amenity-lobby.jpg" },
+    { title: "Infinity Pool", text: "A rooftop pool and sun deck with the skyline beyond.", image: "/images/amenity-pool.webp" },
+    { title: "Landscaped Podium", text: "Gardens, a yoga deck and a sunken fire pit lounge.", image: "/images/amenity-garden.webp" },
+    { title: "Double-Height Lobby", text: "An attended arrival with direct lift access.", image: "/images/lobby.webp" },
   ],
 };
 
