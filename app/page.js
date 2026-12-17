@@ -151,11 +151,18 @@ export default async function Home() {
 
         {/* The project */}
         <section className="frame tint project" id="project">
-          <div className="container section-head">
-            <p className="eyebrow">{project.eyebrow}</p>
-            <h2 className="display h2">{breakAfterFirstSentence(project.title)}</h2>
-          </div>
-          <Carousel label="Project renders" className="carousel-wide">
+          {/* Counter and arrows top right, beside the heading, as in Residences */}
+          <Carousel
+            label="Project renders"
+            className="carousel-wide"
+            controls="top"
+            head={
+              <div className="section-head section-head-flush">
+                <p className="eyebrow">{project.eyebrow}</p>
+                <h2 className="display h2">{breakAfterFirstSentence(project.title)}</h2>
+              </div>
+            }
+          >
             {project.slides.filter((s) => s.image).map((s, i) => (
               <figure key={`${i}-${s.caption}`} className="render">
                 <Image src={s.image} alt="" fill quality={80} sizes="(max-width: 767px) 86vw, min(82vw, 1141px)" />

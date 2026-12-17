@@ -606,11 +606,8 @@ main:focus { outline: none; }
 .carousel-footnote { margin-top: 64px; font-size: 14px; color: var(--text); font-weight: 300; }
 
 /* Project: one large render per view, bleeding to the left frame edge */
-.project { padding-bottom: 72px; }
+.project { padding-top: var(--section-y); padding-bottom: 72px; }
 .carousel-wide .carousel-track { grid-auto-columns: min(82%, 1141px); --track-start: 0px; gap: 58px; }
-.carousel-wide .carousel-bar { margin-top: 48px; justify-content: flex-start; }
-/* Counter and arrows sit on the left, lined up with the content edge */
-.carousel-wide .carousel-controls { order: -1; }
 .render { position: relative; aspect-ratio: 1141 / 738; overflow: hidden; background: var(--sand); }
 .render img { object-fit: cover; }
 .render figcaption {
@@ -626,8 +623,8 @@ main:focus { outline: none; }
 
 /* Residences */
 .residences { padding-block: var(--section-y); }
-.residences .carousel-bar { align-items: flex-end; margin-bottom: 56px; }
-.residences .carousel-controls { flex-direction: column; align-items: flex-end; gap: 16px; }
+.residences .carousel-bar, .project .carousel-bar { align-items: flex-end; margin-bottom: 56px; }
+.residences .carousel-controls, .project .carousel-controls { flex-direction: column; align-items: flex-end; gap: 16px; }
 .carousel-cards .carousel-track,
 .carousel-amenities .carousel-track {
   --track-start: max(var(--gutter), calc((100% - var(--content)) / 2));
@@ -642,8 +639,8 @@ main:focus { outline: none; }
    about a tenth of the fourth showing at the right edge */
 @media (min-width: 1024px) {
   .residences, .amenities { container-type: inline-size; }
-  .residences .carousel-bar { align-items: flex-start; }
-  .residences .carousel-controls { margin-top: 20px; }
+  .residences .carousel-bar, .project .carousel-bar { align-items: flex-start; }
+  .residences .carousel-controls, .project .carousel-controls { margin-top: 20px; }
   .carousel-cards .carousel-track {
     --cw: min(var(--content), 100cqw - 2 * var(--gutter));
     /* the content width plus the right margin = 3 cards, 3 gaps and 0.1 of a card */
@@ -1075,8 +1072,8 @@ button.distance-row[aria-pressed="true"] .distance-icon { background: var(--gold
   .carousel-top .carousel-bar { flex-direction: column; align-items: stretch; }
   /* Amenities has no heading in its bar: counter left, arrows right, on one row */
   .carousel-amenities .carousel-bar { flex-direction: row; align-items: center; }
-  .residences .carousel-controls { flex-direction: row; justify-content: space-between; align-items: center; }
-  .residences .carousel-bar { margin-bottom: 32px; }
+  .residences .carousel-controls, .project .carousel-controls { flex-direction: row; justify-content: space-between; align-items: center; }
+  .residences .carousel-bar, .project .carousel-bar { margin-bottom: 32px; }
   .carousel-cards .carousel-track { grid-auto-columns: 78%; gap: 14px; }
   /* 20% taller than the desktop card (378 x 428), and one card per swipe */
   .residence-card { padding: 28px 24px 32px; aspect-ratio: 378 / 514; }
@@ -1137,7 +1134,9 @@ main.not-found:not(.thanks) { min-height: 80vh; padding-top: calc(72px + 64px); 
   .intro-text { max-width: 602px; letter-spacing: 0.01em; line-height: 1.6; text-wrap: pretty; }
 
   /* Project */
-  .project .section-head { padding-top: calc(var(--section-y) - 31px); padding-bottom: 86px; }
+  .project { padding-top: calc(var(--section-y) - 31px); }
+  .project .carousel-bar { position: relative; display: block; margin-bottom: 86px; }
+  .project .carousel-controls { position: absolute; top: 0; right: var(--gutter); }
   .render { aspect-ratio: 1141 / 759; }
 
   /* Residences */
