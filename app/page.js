@@ -198,7 +198,7 @@ export default async function Home() {
         <section className="payment" id="payment-plan">
           <div className="container split">
             <div>
-              <p className="eyebrow eyebrow-rule">{paymentPlan.eyebrow}</p>
+              <p className="eyebrow">{paymentPlan.eyebrow}</p>
               <h2 className="display payment-figure">{paymentPlan.title}</h2>
               <p className="body payment-text">{paymentPlan.text}</p>
               <a href="#register" className="btn btn-green">

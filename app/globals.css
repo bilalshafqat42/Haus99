@@ -125,17 +125,19 @@ main:focus { outline: none; }
 /* ------------------------------------------------------------------ */
 /* Type                                                               */
 /* ------------------------------------------------------------------ */
+/* Every heading: Butler Light, 110% line height (Figma) */
 .display {
   font-family: var(--serif);
   font-weight: 300;
   letter-spacing: 0;
-  line-height: 1.15;
+  line-height: 1.1;
   color: var(--ink);
 }
 .h2 { font-size: clamp(30px, 3.4vw, 40px); }
 .h3 { font-size: clamp(28px, 3vw, 38px); }
 
 .eyebrow {
+  font-family: var(--cta); /* Archivo (Figma) */
   font-size: 12px;
   line-height: 1.2; /* Figma: 12px, 120% */
   font-weight: 500;
@@ -146,8 +148,6 @@ main:focus { outline: none; }
 }
 .eyebrow-muted { color: var(--muted); margin: 0; }
 .eyebrow-light { color: rgba(255, 255, 255, 0.82); }
-.eyebrow-rule { display: flex; align-items: center; gap: 14px; }
-.eyebrow-rule::before { content: ""; width: 26px; height: 1px; background: var(--gold); }
 
 .body { font-size: clamp(16px, 1.25vw, 18px); line-height: 1.72; color: var(--text); font-weight: 300; }
 .lede { font-size: 18px; line-height: 1.62; color: var(--text); font-weight: 300; max-width: 680px; margin-inline: auto; }
@@ -166,7 +166,8 @@ main:focus { outline: none; }
 .text-link {
   display: inline-block;
   font-family: var(--cta);
-  font-size: 13px;
+  font-size: 13px; /* Figma H99 Air/Button: Archivo 13/120, gold underline */
+  line-height: 1.2;
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -338,7 +339,7 @@ main:focus { outline: none; }
   padding-top: calc(var(--header-h) + 80px);
   padding-bottom: 84px;
 }
-.hero-title { color: var(--white); font-size: clamp(44px, 5.2vw, 72px); line-height: 1.02; }
+.hero-title { color: var(--white); font-size: clamp(44px, 5.2vw, 72px); line-height: 1.1; }
 .hero-text { margin-top: 28px; max-width: 620px; font-size: clamp(16px, 1.4vw, 20px); font-weight: 300; line-height: 1.5; }
 .hero-tags {
   display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 28px;
@@ -412,6 +413,9 @@ main:focus { outline: none; }
   }
   .stats-developer img { width: 132px; height: auto; }
   .hero-developer { display: none; }
+  /* 24px between every section's eyebrow and its heading */
+  .eyebrow { margin-bottom: 24px; }
+  .payment .payment-figure { margin-top: 0; }
   /* Body copy as in the Figma: Inter Light 18px, 160% line height */
   .body, .lede { font-size: 18px; line-height: 1.6; }
   /* Type as in the Figma: figures H99/Heading L (24/138), labels Archivo
@@ -663,7 +667,7 @@ main:focus { outline: none; }
 /* Payment plan                                                       */
 /* ------------------------------------------------------------------ */
 .payment { padding-block: var(--section-y); }
-.payment-figure { font-size: clamp(52px, 5vw, 66px); line-height: 1; margin: 12px 0 32px; }
+.payment-figure { font-size: clamp(52px, 5vw, 66px); line-height: 1.1; margin: 12px 0 32px; }
 .payment-text { max-width: 480px; margin-bottom: 32px; white-space: pre-line; }
 .payment-steps li {
   display: grid;
@@ -690,7 +694,7 @@ main:focus { outline: none; }
 .amenity:hover .amenity-image img { transform: scale(1.04); }
 .amenity h3 { display: flex; align-items: baseline; gap: 14px; font-size: clamp(26px, 2.6vw, 38px); margin-top: 22px; padding-inline: 24px 0; }
 .amenity h3 span { font-family: var(--sans); font-size: 11px; letter-spacing: 0.1em; color: var(--brown); }
-.amenity p { margin-top: 10px; padding-left: 24px; font-size: 15px; color: var(--text); font-weight: 300; }
+.amenity p { margin-top: 10px; padding-left: 24px; font-size: 14px; color: var(--text); font-weight: 300; }
 
 /* ------------------------------------------------------------------ */
 /* Location                                                           */
@@ -993,7 +997,7 @@ button.distance-row[aria-pressed="true"] .distance-icon { background: var(--gold
 .legal-updated { margin: 16px 0 0; font-size: 14px; color: var(--muted); }
 .legal .body.legal-intro { margin-top: 32px; }
 .legal section { margin-top: 48px; }
-.legal-heading { font-family: var(--font-display); font-weight: 300; font-size: 26px; line-height: 1.25; margin: 0 0 16px; color: var(--ink); }
+.legal-heading { font-family: var(--font-display); font-weight: 300; font-size: 26px; line-height: 1.1; margin: 0 0 16px; color: var(--ink); }
 .legal .body { margin: 0 0 14px; color: var(--text); }
 .legal-sub { margin: 24px 0 10px; font-size: 13px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); }
 .legal-list { margin: 0 0 16px; padding-left: 20px; display: grid; gap: 8px; color: var(--text); font-size: 16px; line-height: 1.6; }
@@ -1080,7 +1084,7 @@ main.not-found:not(.thanks) { min-height: 80vh; padding-top: calc(72px + 64px); 
      126px to 1314px at 1440px wide, as asked on 2026-12-17 */
 
   /* Section headings: a little smaller and tighter, as in the design */
-  .section-head .h2, .developers .h2, .register .h2 { font-size: clamp(30px, 2.5vw, 44px); letter-spacing: -0.03em; }
+  .section-head .h2, .developers .h2, .register .h2 { font-size: clamp(30px, 2.5vw, 44px); letter-spacing: -1px; }
   .amenities .section-head .h2, .developers .h2, .register .h2 { font-size: clamp(36px, 3.08vw, 54px); }
 
   /* Intro */
@@ -1160,7 +1164,7 @@ main.not-found:not(.thanks) { min-height: 80vh; padding-top: calc(72px + 64px); 
 /* A visitor who has answered never sees it, even before the scripts run */
 html[data-consent-decided] .cookie-banner:not(.is-managing) { display: none; }
 .cookie-banner .eyebrow { color: var(--gold); margin: 0; }
-.cookie-title { margin: 12px 0 4px; font-family: var(--font-display); font-weight: 300; font-size: 26px; line-height: 1.2; }
+.cookie-title { margin: 12px 0 4px; font-family: var(--font-display); font-weight: 300; font-size: 26px; line-height: 1.1; }
 .cookie-text { margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: rgba(255, 255, 255, 0.8); }
 .cookie-text a, .cookie-more { color: var(--white); text-decoration: underline; text-underline-offset: 4px; }
 .cookie-text a:hover, .cookie-more:hover { color: var(--gold); }

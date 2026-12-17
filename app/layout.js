@@ -35,10 +35,10 @@ const sans = Inter({
   display: "swap",
 });
 
-// Calls to action: buttons and text links
+// Calls to action, eyebrows and the stats labels (Regular 400)
 const cta = Archivo({
   subsets: ["latin"],
-  weight: ["500"],
+  weight: ["400", "500"],
   variable: "--font-cta",
   display: "swap",
 });
