@@ -5,6 +5,8 @@ import { searchIndexingAllowed } from "./indexing.mjs";
 import { getGtmId } from "./gtm.mjs";
 import GoogleTagManager from "./components/GoogleTagManager";
 import CookieBanner from "./components/cookies/CookieBanner";
+import Haus99Loader from "./components/loader/Haus99Loader";
+import { LOADER_SCRIPT } from "./components/loader/keys.mjs";
 import { CONSENT_DECIDED_SCRIPT } from "./components/cookies/keys.mjs";
 import "./globals.css";
 
@@ -92,8 +94,10 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={fontVars}>
       <body>
-        {/* Marks <html> for a visitor who has already answered the cookie banner, before it renders */}
-        <script dangerouslySetInnerHTML={{ __html: CONSENT_DECIDED_SCRIPT }} />
+        {/* Before first paint: hide the preloader for a session that has seen it,
+            and mark a visitor who has already answered the cookie banner */}
+        <script dangerouslySetInnerHTML={{ __html: LOADER_SCRIPT + CONSENT_DECIDED_SCRIPT }} />
+        <Haus99Loader />
         <a href="#main" className="skip-link">
           Skip to content
         </a>

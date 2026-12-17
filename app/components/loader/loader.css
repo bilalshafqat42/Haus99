@@ -1,0 +1,64 @@
+/* The "Rise" preloader (Haus99Loader.js). Animates transform and opacity only. */
+.h99-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  background: #5b6147;
+  opacity: 1;
+  transition: opacity 0.4s ease, visibility 0s linear 0.4s;
+}
+.h99-loader.is-done,
+html.h99-loader-expired .h99-loader { opacity: 0; visibility: hidden; }
+/* A session that has already seen it: hidden before the first paint */
+html[data-loader-seen] .h99-loader { display: none; }
+/* Page scroll locked while it shows */
+html.h99-loading,
+html.h99-loading body { overflow: hidden; }
+
+.h99-loader-logo { display: block; width: 240px; height: auto; overflow: visible; fill: #f3efe6; }
+@media (max-width: 599px) {
+  .h99-loader-logo { width: 180px; }
+}
+
+.h99-loader-letter {
+  animation: h99-rise 3.2s cubic-bezier(0.65, 0, 0.25, 1) infinite both;
+  animation-delay: calc(var(--i) * 0.09s);
+}
+.h99-loader-nine {
+  animation: h99-nine 3.2s cubic-bezier(0.3, 1.4, 0.5, 1) infinite both;
+  animation-delay: calc(var(--i) * 0.12s);
+}
+.h99-loader-line {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: h99-line 3.2s ease infinite both;
+}
+
+@keyframes h99-rise {
+  0% { transform: translateY(58px); }
+  30%, 82% { transform: translateY(0); }
+  100% { transform: translateY(-58px); }
+}
+@keyframes h99-nine {
+  0%, 30% { opacity: 0; transform: translateY(-14px); }
+  42%, 82% { opacity: 1; transform: translateY(0); }
+  95%, 100% { opacity: 0; transform: translateY(0); }
+}
+@keyframes h99-line {
+  0%, 8% { transform: scaleX(0); }
+  30%, 85% { transform: scaleX(1); }
+  100% { transform: scaleX(0); }
+}
+
+/* Reduced motion: the whole logo and line, still */
+@media (prefers-reduced-motion: reduce) {
+  .h99-loader-letter,
+  .h99-loader-nine,
+  .h99-loader-line { animation: none; opacity: 1; transform: none; }
+}
+/* The site turns transitions off for reduced motion; the exit fade stays (no movement) */
+@media (prefers-reduced-motion: reduce) {
+  .h99-loader { transition: opacity 0.4s ease, visibility 0s linear 0.4s !important; }
+}
