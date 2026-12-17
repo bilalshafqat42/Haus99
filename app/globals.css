@@ -951,7 +951,13 @@ button.distance-row[aria-pressed="true"] .distance-icon { background: var(--gold
 .form-status.is-error { color: #f3d3c3; }
 .register-contact {
   display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 40px;
-  margin-top: 72px; font-size: 20px; font-weight: 300;
+  margin-top: 72px; font-size: 16px; font-weight: 300; /* phone and email both 16px */
+}
+/* Phones: the section reads left-aligned, like the form */
+@media (max-width: 767px) {
+  .register { text-align: left; }
+  .register-text { margin: 32px 0 48px; text-wrap: pretty; }
+  .register-contact { justify-content: flex-start; flex-direction: column; gap: 12px; margin-top: 56px; }
 }
 .register-contact a:first-child { color: var(--white); }
 .register-contact a:last-child { color: rgba(255, 255, 255, 0.82); }
