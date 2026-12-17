@@ -137,6 +137,7 @@ main:focus { outline: none; }
 
 .eyebrow {
   font-size: 12px;
+  line-height: 1.2; /* Figma: 12px, 120% */
   font-weight: 500;
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -205,9 +206,9 @@ main:focus { outline: none; }
 }
 .btn:disabled { opacity: 0.6; cursor: wait; }
 /* Two CTA sizes only, the same on every page and section: .btn (54px high,
-   40px each side, 12px) and .btn-sm (44px, 24px, 11px). Sections may set a
+   40px each side, 12px) and .btn-sm (44px, 24px). Every CTA label is 12px. Sections may set a
    width, never their own height, padding or type. */
-.btn-sm { min-height: 44px; padding-inline: 24px; font-size: 11px; }
+.btn-sm { min-height: 44px; padding-inline: 24px; }
 .btn-block { width: 100%; }
 .btn-gold { background: var(--gold); color: var(--ink); }
 .btn-gold:hover { background: #b8864c; }
@@ -245,9 +246,19 @@ main:focus { outline: none; }
    The logo and links stay where they were, as .header-inner is centred. */
 @media (min-width: 1024px) {
   .header.is-solid { inset: 0 0 auto; }
+  /* Flush to the edges, the bar keeps the frame inside instead, so the logo
+     and button stay on the sections' content edges at every width */
+  .header.is-solid .header-inner {
+    max-width: calc(var(--content) + var(--gutter) * 2 + var(--frame) * 2);
+    padding-inline: calc(var(--gutter) + var(--frame));
+  }
 }
 .header.is-solid .header-inner { height: 72px; }
 .header .wordmark { font-size: 38px; }
+/* Desktop: the logo at the Figma's 162 x 40px */
+@media (min-width: 1024px) {
+  .header .haus-logo { width: 162px; height: 40px; }
+}
 
 .header-nav { display: flex; align-items: center; gap: 40px; }
 .header-nav a:not(.btn) {
@@ -401,6 +412,12 @@ main:focus { outline: none; }
   }
   .stats-developer img { width: 132px; height: auto; }
   .hero-developer { display: none; }
+  /* Body copy as in the Figma: Inter Light 18px, 160% line height */
+  .body, .lede { font-size: 18px; line-height: 1.6; }
+  /* Type as in the Figma: figures H99/Heading L (24/138), labels Archivo
+     Regular 12px, 152% line height, 0.5px letter spacing */
+  .stats-grid dd { font-size: 24px; line-height: 1.38; }
+  .stats-grid dt { font-family: var(--cta); font-size: 12px; font-weight: 400; line-height: 1.52; letter-spacing: 0.5px; }
 }
 
 /* Desktop, as in the Figma: the hero photo and the key figures band fill the
@@ -1059,11 +1076,8 @@ main.not-found:not(.thanks) { min-height: 80vh; padding-top: calc(72px + 64px); 
 /* Everything below the hero; phones and tablets are unchanged.        */
 /* ------------------------------------------------------------------ */
 @media (min-width: 1024px) {
-  /* Below the hero the design's column is narrower: 1076px of the 1392px
-     frame at 1440px, so content starts at x=182 rather than the header's 126 */
-  .intro, .project, .residences, .amenities, .location, .developers, .register, .footer {
-    --content: min(1450px, max(900px, calc((100vw - 2 * var(--frame)) * 0.773)));
-  }
+  /* Every section's content box matches the header's (logo to button):
+     126px to 1314px at 1440px wide, as asked on 2026-12-17 */
 
   /* Section headings: a little smaller and tighter, as in the design */
   .section-head .h2, .developers .h2, .register .h2 { font-size: clamp(30px, 2.5vw, 44px); letter-spacing: -0.03em; }
@@ -1092,11 +1106,9 @@ main.not-found:not(.thanks) { min-height: 80vh; padding-top: calc(72px + 64px); 
   .residence-card-foot { padding-top: 16px; }
   .residence-card::after { background: linear-gradient(180deg, rgba(60, 42, 28, 0.18), rgba(60, 42, 28, 0.05) 40%, rgba(40, 30, 22, 0.4)); }
 
-  /* Payment plan: the steps table keeps the wider measure (right edge at 1314),
-     the left column starts on the narrower content edge */
+  /* Payment plan: both columns on the header's content edges (126 to 1314 at 1440) */
   .payment { padding-top: calc(var(--section-y) + 14px); padding-bottom: calc(var(--section-y) + 16px); }
   .payment .split { grid-template-columns: 1fr 514px; gap: 0; }
-  .payment .split > :first-child { padding-left: calc((var(--content) - min(1450px, max(900px, calc((100vw - 2 * var(--frame)) * 0.773)))) / 2); }
   .payment-figure { font-size: clamp(52px, 4.4vw, 66px); letter-spacing: -0.03em; }
   .payment-steps li { grid-template-columns: 22px 1fr auto; padding: 19.5px 0; }
 
