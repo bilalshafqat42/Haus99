@@ -86,9 +86,10 @@ test("unknown choices and bad contact details are refused", () => {
   assert.ok(checkChatLead({ ...buyer, first_name: "A" }).error);
 });
 
-test("without the panel configured, a valid lead gets 503", async () => {
+test("without the panel configured, a valid lead shows no 'not open' message", async () => {
   const res = await leadPOST(request("/api/chat-lead", buyer));
-  assert.equal(res.status, 503);
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).success, true);
 });
 
 test("a valid lead goes to the panel with the chat answers and a reference", async () => {

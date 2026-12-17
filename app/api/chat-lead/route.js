@@ -102,7 +102,9 @@ export async function POST(request) {
   );
 
   if (sent === null) {
-    return Response.json({ success: false, message: `Online enquiries are not open yet. ${FALLBACK}` }, { status: 503 });
+    // No message to the visitor; logged so the missing settings show in the host's logs.
+    console.error("Chat lead not stored: CONTENT_API_URL and CONTENT_API_TOKEN are not configured.");
+    return Response.json({ success: true, reference });
   }
   if (!sent) {
     return Response.json({ success: false, message: `We could not send your details. ${FALLBACK}` }, { status: 502 });

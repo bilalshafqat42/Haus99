@@ -5,8 +5,8 @@
  * CONTENT_API_TOKEN are set (the panel then emails or forwards it as set in
  * Website Settings). Otherwise to ENQUIRY_WEBHOOK_URL (and optionally
  * ENQUIRY_WEBHOOK_TOKEN), a CRM or automation endpoint. With neither the
- * route answers 503 and stores nothing, and the form shows the phone and
- * email.
+ * route stores nothing, logs an error, and answers as if sent, so visitors
+ * never see a "not open" message.
  *
  * The rate limit below is per server instance and in memory, so it only
  * slows casual abuse. Before launch, add bot protection at the edge
@@ -53,7 +53,10 @@ export async function POST(request) {
 
   const sent = await sendToPanel({ name, email, mobile, utm, ip }) ?? (await sendToWebhook({ name, email, mobile }));
   if (sent === null) {
-    return Response.json({ error: `Online enquiries are not open yet. ${FALLBACK}` }, { status: 503 });
+    // No message to the visitor: the form carries on as if sent. Logged so a
+    // missing CONTENT_API_URL / CONTENT_API_TOKEN shows in the host's logs.
+    console.error("Enquiry not stored: no lead destination is configured (CONTENT_API_URL, CONTENT_API_TOKEN or ENQUIRY_WEBHOOK_URL).");
+    return Response.json({ ok: true });
   }
   if (!sent) {
     return Response.json({ error: `We could not send your details. ${FALLBACK}` }, { status: 502 });
