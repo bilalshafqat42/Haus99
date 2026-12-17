@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import IllustrativeMap from "./IllustrativeMap";
-import { applyRoadStyle } from "./map-road-style";
+import { applyBrochureStyle, applyRoadStyle } from "./map-road-style";
 
 // The live Mapbox map, shown once NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN is set in
 // Render (read at build time, so redeploy after adding it). Without a token,
@@ -44,16 +44,27 @@ const ICON_SVG = (name) =>
  * A square brand pin with an icon, and the place's name beside it. Names
  * are set with textContent, never as HTML.
  */
-function markerElement(name, kind, icon) {
+// Landmarks get a gold icon and gold name, as in the brochure map
+const LANDMARK_ICONS = ["palm", "landmark"];
+
+function markerElement(name, kind, icon, number) {
   const el = document.createElement("div");
-  el.className = `map-marker map-marker--${kind}`;
+  const landmark = LANDMARK_ICONS.includes(icon);
+  el.className = `map-marker map-marker--${kind}${landmark ? " map-marker--landmark" : ""}`;
   el.setAttribute("aria-hidden", "true");
+  // A green circle with the place's number in the list
   const pin = document.createElement("span");
   pin.className = "map-marker__pin";
-  pin.innerHTML = ICON_SVG(icon);
+  pin.textContent = String(number);
   const label = document.createElement("span");
   label.className = "map-marker__label";
-  label.textContent = name;
+  if (landmark) {
+    const mark = document.createElement("span");
+    mark.className = "map-marker__icon";
+    mark.innerHTML = ICON_SVG(icon);
+    label.append(mark);
+  }
+  label.append(document.createTextNode(name));
   el.append(pin, label);
   return el;
 }
@@ -217,18 +228,19 @@ export default function LocationExplorer({ location, mapsHref }) {
       map.addControl(new mapboxgl.AttributionControl({ compact: true }));
 
       map.on("load", () => {
+        applyBrochureStyle(map);
         applyRoadStyle(map);
         homeRef.current = { center: map.getCenter(), zoom: map.getZoom() };
         if (PROJECT.coords) {
           const el = projectElement(PROJECT.name, PROJECT.area);
           el.addEventListener("click", () => selectRef.current?.(PROJECT_ID));
           markersRef.current[PROJECT_ID] = el;
-          // Anchored at the centre of the dot, which sits at the bottom of the callout.
-          new mapboxgl.Marker({ element: el, anchor: "bottom", offset: [0, 9] }).setLngLat(PROJECT.coords).addTo(map);
+          // The brown monogram circle, centred on the plot (brochure map style)
+          new mapboxgl.Marker({ element: el, anchor: "center" }).setLngLat(PROJECT.coords).addTo(map);
         }
-        for (const place of PLACES) {
+        for (const [i, place] of PLACES.entries()) {
           if (!place.coords) continue;
-          const el = markerElement(place.place, "place", place.icon);
+          const el = markerElement(place.place, "place", place.icon, i + 1);
           el.addEventListener("click", () => selectRef.current?.(place.place));
           markersRef.current[place.place] = el;
           new mapboxgl.Marker({ element: el, anchor: "left", offset: [-12, 0] }).setLngLat(place.coords).addTo(map);

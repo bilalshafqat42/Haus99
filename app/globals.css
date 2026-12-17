@@ -810,6 +810,53 @@ main:focus { outline: none; }
   .project-callout__name { font-size: 18px; }
   .project-callout__area { font-size: 8.5px; letter-spacing: 0.16em; }
 }
+/* Brochure map style (live Mapbox map): green numbered pins, gold
+   landmarks, and a brown monogram circle on the HAUS 99 plot */
+.location .map-marker--place .map-marker__pin {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: #8fa673; color: var(--white);
+  border: 1.5px solid var(--white);
+  font: 600 10px/1 var(--cta); letter-spacing: 0;
+  box-shadow: 0 1px 3px rgba(61, 49, 40, 0.3);
+}
+.location .map-marker--place:hover .map-marker__pin,
+.location .map-marker--place.is-active .map-marker__pin { background: #6f8752; color: var(--white); }
+.location .map-marker--place .map-marker__label {
+  display: inline-flex; align-items: center; gap: 5px;
+  margin-left: 6px; padding: 0; background: none; border: 0;
+  color: #3d3128; font: 600 10px/1.2 var(--cta); letter-spacing: 0.08em;
+  text-shadow: 0 0 3px #efe1cf, 0 0 3px #efe1cf, 0 0 2px #efe1cf;
+}
+.location .map-marker--landmark .map-marker__label { color: #8a6d2c; }
+.location .map-marker__icon { display: inline-grid; color: #8a6d2c; }
+.location .map-marker__icon svg { width: 18px; height: 18px; }
+.location .map-marker.is-active .map-marker__label { background: none; color: #3d3128; text-decoration: underline; text-underline-offset: 3px; }
+.location .map-marker--project .project-callout {
+  justify-content: center; gap: 0;
+  width: 58px; height: 58px; padding: 0; border-radius: 50%;
+  background: #8c5b3d; border: 2px solid rgba(255, 255, 255, 0.85);
+  position: relative;
+}
+.location .map-marker--project .project-callout::before {
+  content: ""; position: absolute; left: 50%; top: 50%; z-index: -1;
+  width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%;
+  background: rgba(143, 166, 115, 0.45);
+  animation: pin-halo 2.4s ease-out infinite; pointer-events: none;
+}
+.location .project-callout__badge { width: auto; height: auto; background: none; }
+.location .project-callout__badge img { width: 30px; filter: brightness(0) invert(1); }
+.location .project-callout__text,
+.location .project-callout__stem,
+.location .project-callout__dot { display: none; }
+.location .map-marker--project:hover .project-callout,
+.location .map-marker--project.is-active .project-callout { transform: none; background: #74472d; }
+@media (max-width: 767px) {
+  .location .map-marker--project .project-callout { width: 48px; height: 48px; }
+  .location .project-callout__badge img { width: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .location .map-marker--project .project-callout::before { animation: none; transform: scale(0.7); }
+}
 .map-marker.is-label-hidden .map-marker__label,
 .map-marker.is-folded { visibility: hidden; }
 .map-marker.is-label-hidden:hover { z-index: 3; }

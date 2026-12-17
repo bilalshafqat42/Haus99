@@ -19,7 +19,8 @@
  * break the map.
  */
 
-const ROAD_TONE = "hsl(75, 9%, 76%)";
+// Pale roads on sand, as in the brochure's location map
+const ROAD_TONE = "#fbf6ef";
 
 // Which road classes show at each zoom (Mapbox's standard steps, without
 // the small inner streets: street, street_limited and service roads are
@@ -75,5 +76,54 @@ export function applyRoadStyle(map) {
     map.setLayoutProperty(id, "line-join", "round");
     map.setLayoutProperty(id, "visibility", "visible");
     map.setLayerZoomRange(id, 0, 24);
+  }
+}
+
+/*
+ * The brochure's location map look, applied over any Mapbox style:
+ * sand land, white sea, no buildings, place or POI names, and only the
+ * main roads named, in dark brown. Layers are matched by type and name,
+ * so a different Studio style still works.
+ */
+export const BROCHURE = {
+  land: "#efe1cf",
+  landAlt: "#ead9c3",
+  water: "#ffffff",
+  roadLabel: "#3d3128",
+};
+
+export function applyBrochureStyle(map) {
+  for (const layer of map.getStyle().layers) {
+    const { id, type } = layer;
+    const isWater = /water|ocean|sea|bathymetry/.test(id);
+    if (type === "background") {
+      map.setPaintProperty(id, "background-color", BROCHURE.land);
+    } else if (type === "fill") {
+      if (isWater) map.setPaintProperty(id, "fill-color", BROCHURE.water);
+      else if (/building/.test(id)) map.setLayoutProperty(id, "visibility", "none");
+      else {
+        map.setPaintProperty(id, "fill-color", /park|landuse|landcover|national|pitch|golf|grass|wood/.test(id) ? BROCHURE.landAlt : BROCHURE.land);
+        map.setPaintProperty(id, "fill-opacity", 1);
+      }
+    } else if (type === "fill-extrusion" || type === "hillshade" || type === "raster") {
+      map.setLayoutProperty(id, "visibility", "none");
+    } else if (type === "line") {
+      if (isWater) map.setPaintProperty(id, "line-color", BROCHURE.water);
+      else if (/admin|boundary|ferry|aerialway|rail|transit/.test(id)) map.setLayoutProperty(id, "visibility", "none");
+    } else if (type === "symbol") {
+      if (/^road-label/.test(id) || id === "road-label-simple") {
+        map.setFilter(id, ["all", ["match", ["get", "class"], ["motorway", "trunk"], true, false], ["has", "name"]]);
+        map.setPaintProperty(id, "text-color", BROCHURE.roadLabel);
+        map.setPaintProperty(id, "text-halo-color", BROCHURE.land);
+        map.setPaintProperty(id, "text-halo-width", 1.5);
+        map.setLayoutProperty(id, "text-size", 11);
+        map.setLayoutProperty(id, "visibility", "visible");
+        // Mapbox names roads only when zoomed in; the brochure names the
+        // main roads at city scale
+        map.setLayerZoomRange(id, 9, 24);
+      } else {
+        map.setLayoutProperty(id, "visibility", "none");
+      }
+    }
   }
 }
