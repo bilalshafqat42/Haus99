@@ -13,6 +13,20 @@ import { getSiteContent } from "./panel/content-api";
 
 const pad = (n) => String(n).padStart(2, "0");
 
+// "Just 99. Each with more to offer." on two lines on phones: a break after
+// the first sentence, hidden on wider screens (.br-phone)
+function breakAfterFirstSentence(text = "") {
+  const at = text.indexOf(". ");
+  if (at < 0) return text;
+  return (
+    <>
+      {text.slice(0, at + 2)}
+      <br className="br-phone" />
+      {text.slice(at + 2)}
+    </>
+  );
+}
+
 
 /*
  * Structured data for search engines, using only facts already on the page.
@@ -97,9 +111,6 @@ export default async function Home() {
                 Download brochure
               </a>
             </div>
-            <div className="hero-developer">
-              <HausenLogo src={developers.hausenLogoLight} width={156} />
-            </div>
           </div>
         </section>
 
@@ -113,8 +124,8 @@ export default async function Home() {
               </div>
             ))}
           </dl>
-          {/* Desktop: the Hausen logo closes the key figures, as in the design
-              (phones and tablets show it at the top of the hero instead) */}
+          {/* The Hausen logo closes the key figures, as in the design: at the
+              right end on desktop, beside "Studios from" on phones and tablets */}
           <div className="stats-developer">
             <HausenLogo src={developers.hausenLogoLight} width={132} />
           </div>
@@ -142,7 +153,7 @@ export default async function Home() {
         <section className="frame tint project" id="project">
           <div className="container section-head">
             <p className="eyebrow">{project.eyebrow}</p>
-            <h2 className="display h2">{project.title}</h2>
+            <h2 className="display h2">{breakAfterFirstSentence(project.title)}</h2>
           </div>
           <Carousel label="Project renders" className="carousel-wide">
             {project.slides.filter((s) => s.image).map((s, i) => (

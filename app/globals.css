@@ -135,6 +135,8 @@ main:focus { outline: none; }
 }
 .h2 { font-size: clamp(30px, 3.4vw, 40px); }
 .h3 { font-size: clamp(28px, 3vw, 38px); }
+/* A line break used on phones only (shown again in the phone rules) */
+.br-phone { display: none; }
 
 .eyebrow {
   font-family: var(--cta); /* Archivo (Figma) */
@@ -298,20 +300,37 @@ main:focus { outline: none; }
   .is-open .menu-toggle span[aria-hidden]:nth-of-type(2) { transform: translateY(4.25px) rotate(45deg); }
   .is-open .menu-toggle span[aria-hidden]:nth-of-type(3) { transform: translateY(-4.25px) rotate(-45deg); }
 
+  /* The menu: GSAP (Header.js) slides it in from the left and out to the right */
   .header-nav {
     position: fixed;
     inset: 0;
     flex-direction: column;
     justify-content: center;
-    gap: 28px;
+    gap: 40px;
     background: var(--ink);
-    opacity: 0;
     visibility: hidden;
-    transition: opacity 0.25s, visibility 0.25s;
+    will-change: transform;
   }
-  /* Visible at once on open (the fade is the opacity), so focus can move into the menu */
-  .is-open .header-nav { opacity: 1; visibility: visible; transition: opacity 0.25s, visibility 0s; }
-  .header-nav a:not(.btn) { font-size: 15px; }
+  /* Visible at once on open, so focus can move into the menu */
+  .is-open .header-nav { visibility: visible; }
+  /* Links: the current section underlined at full strength, the rest at 80%;
+     hover and keyboard focus look the same as the current one */
+  .header-nav a:not(.btn) {
+    font-size: 26px;
+    opacity: 0.8;
+    padding-bottom: 6px;
+    background: linear-gradient(currentColor, currentColor) center bottom / 0 1px no-repeat;
+    transition: opacity 0.2s, background-size 0.3s;
+  }
+  .header-nav a:not(.btn)[aria-current],
+  .header-nav a:not(.btn):hover,
+  .header-nav a:not(.btn):focus-visible {
+    opacity: 1;
+    color: var(--white);
+    background-size: 100% 1px;
+    outline: none;
+  }
+  .header-nav .btn { margin-top: 8px; }
 }
 
 /* ------------------------------------------------------------------ */
@@ -347,8 +366,6 @@ main:focus { outline: none; }
 }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 28px; }
 .hero-actions .btn { min-width: 230px; }
-.hero-developer { position: absolute; right: var(--gutter); bottom: 84px; }
-.hero-developer img { width: 156px; height: auto; }
 
 @media (max-width: 767px) {
   .hero { margin-top: 0; margin-inline: 0; }
@@ -357,18 +374,8 @@ main:focus { outline: none; }
   .hero-actions .btn { flex: 1 1 100%; min-width: 0; }
   /* Phones: the hero fills the screen, so the key figures start below it */
   .hero { min-height: 100vh; min-height: 100svh; }
-  /* Phones: the Hausen logo leads, above the heading */
-  .hero-content { display: flex; flex-direction: column; }
-  .hero-developer { position: static; order: -1; margin: 0 0 28px; }
-  .hero-developer img { width: 120px; }
 }
 
-/* Tablets: the logo leads above the heading, as on phones, instead of
-   sitting bottom-right where it would run into the buttons */
-@media (min-width: 768px) and (max-width: 1023px) {
-  .hero-content { display: flex; flex-direction: column; }
-  .hero-developer { position: static; order: -1; margin: 0 0 28px; }
-}
 
 /* ------------------------------------------------------------------ */
 /* Stats                                                              */
@@ -402,6 +409,8 @@ main:focus { outline: none; }
 @media (min-width: 1024px) {
   .stats { position: relative; }
   .stats-grid { grid-template-columns: repeat(5, 1fr) 170px; }
+  /* The logo's column gets the same divider as the figures before it */
+  .stats-grid::after { content: ""; grid-row: 1; grid-column: 6; border-left: 1px solid rgba(255, 255, 255, 0.22); }
   .stats-grid > div:last-child { padding-right: 32px; }
   .stats-developer {
     position: absolute; inset: 0;
@@ -412,7 +421,6 @@ main:focus { outline: none; }
     pointer-events: none;
   }
   .stats-developer img { width: 132px; height: auto; }
-  .hero-developer { display: none; }
   /* 24px between every section's eyebrow and its heading */
   .eyebrow { margin-bottom: 24px; }
   .payment .payment-figure { margin-top: 0; }
@@ -420,7 +428,9 @@ main:focus { outline: none; }
   .body, .lede { font-size: 18px; line-height: 1.6; }
   /* Type as in the Figma: figures H99/Heading L (24/138), labels Archivo
      Regular 12px, 152% line height, 0.5px letter spacing */
-  .stats-grid dd { font-size: 24px; line-height: 1.38; }
+  /* 24px from 1440px wide (the Figma's frame), scaled down to fit below it */
+  .stats-grid dd { font-size: clamp(18px, 1.67vw, 24px); line-height: 1.38; }
+  .stats-grid > div { padding-inline: clamp(14px, 2.22vw, 32px); }
   .stats-grid dt { font-family: var(--cta); font-size: 12px; font-weight: 400; line-height: 1.52; letter-spacing: 0.5px; }
 }
 
@@ -444,20 +454,33 @@ main:focus { outline: none; }
   }
 }
 
+/* Phones and tablets: the figures in a two-column grid, ruled like a table
+   (a divider between the columns and a line under each row), with the
+   Hausen logo in the cell beside "Studios from", lined up like a figure */
 @media (max-width: 1023px) {
-  .stats { margin-inline: 0; }
-  .stats-grid { padding-inline: calc(var(--gutter) + var(--frame)); }
-  .stats-grid { grid-template-columns: repeat(2, 1fr); row-gap: 28px; }
-  .stats-grid > div { padding-inline: 0 16px; border-left: 0; }
-  .stats-grid > div:last-child { grid-column: 1 / -1; }
+  .stats { margin-inline: 0; position: relative; --stats-px: calc(var(--gutter) + var(--frame)); }
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: 0;
+    padding: 32px var(--stats-px);
+  }
+  .stats-grid > div { gap: 12px; padding: 24px 8px 24px 0; border-left: 0; justify-content: flex-end; }
+  .stats-grid > div:nth-child(even) { padding-left: 24px; border-left: 1px solid rgba(255, 255, 255, 0.22); }
+  .stats-grid > div:nth-child(-n + 4) { border-bottom: 1px solid rgba(255, 255, 255, 0.22); }
+  .stats-grid::after { content: ""; grid-row: 3; grid-column: 2; border-left: 1px solid rgba(255, 255, 255, 0.22); }
+  /* Left edge of the second column plus its 24px inset, like the figures */
+  .stats-developer {
+    display: block; position: absolute;
+    left: calc(var(--stats-px) + (100% - 2 * var(--stats-px)) / 2 + 24px);
+    bottom: 51px;
+  }
+  .stats-developer img { width: 104px; height: auto; }
 }
-
-/* Phones only: more room around each figure */
 @media (max-width: 767px) {
-  .stats-grid { row-gap: 0; padding-block: 8px; }
-  .stats-grid > div { gap: 8px; padding: 24px 0; }
-  .stats-grid > div:nth-child(odd):not(:last-child) { padding-right: 20px; }
-  .stats-grid > div:nth-child(even) { padding-left: 20px; }
+  .stats { --stats-px: 32px; }
+}
+@media (max-width: 374px) {
+  .stats { --stats-px: 20px; }
 }
 
 /* ------------------------------------------------------------------ */
@@ -897,7 +920,7 @@ button.distance-row[aria-pressed="true"] .distance-icon { background: var(--gold
   border: 0;
   border-bottom: 1px solid rgba(255, 255, 255, 0.4);
   color: var(--white);
-  font-size: 19px;
+  font-size: 14px; /* typed text and placeholder, all screens */
   font-weight: 300;
   border-radius: 0;
 }
@@ -1025,8 +1048,13 @@ button.distance-row[aria-pressed="true"] .distance-icon { background: var(--gold
   .carousel-arrows { gap: 8px; }
   .carousel-bar .eyebrow-muted { font-size: 12px; }
 
-  .carousel-wide .carousel-track { grid-auto-columns: 86%; gap: 16px; }
-  .render { aspect-ratio: 4 / 3.4; }
+  /* Project: one render per view, snapping a slide at a time, and 30% taller
+     than before (0.95 of the width, was 0.73) */
+  .carousel-wide .carousel-track { grid-auto-columns: 100%; gap: 16px; padding-inline: 0; scroll-padding-inline: 0; }
+  .carousel-wide .carousel-slide { scroll-snap-stop: always; }
+  .render { aspect-ratio: 20 / 19; }
+  /* Headings that break after their first sentence on phones */
+  .br-phone { display: inline; }
   .render figcaption { padding: 12px 16px; gap: 10px; font-size: 14px; }
 
   .carousel-top .carousel-bar { flex-direction: column; align-items: stretch; }
@@ -1035,7 +1063,9 @@ button.distance-row[aria-pressed="true"] .distance-icon { background: var(--gold
   .residences .carousel-controls { flex-direction: row; justify-content: space-between; align-items: center; }
   .residences .carousel-bar { margin-bottom: 32px; }
   .carousel-cards .carousel-track { grid-auto-columns: 78%; gap: 14px; }
-  .residence-card { padding: 28px 24px 32px; }
+  /* 20% taller than the desktop card (378 x 428), and one card per swipe */
+  .residence-card { padding: 28px 24px 32px; aspect-ratio: 378 / 514; }
+  .carousel-cards .carousel-slide { scroll-snap-stop: always; }
   .residence-card-foot span { white-space: nowrap; }
   .residence-card-foot span:first-child { font-size: 17px; }
   .residence-card-foot span:last-child { font-size: 13px; }
@@ -1202,3 +1232,8 @@ html[data-consent-decided] .cookie-banner:not(.is-managing) { display: none; }
   font: inherit; color: inherit; cursor: pointer; text-align: left;
 }
 .footer-link-button:hover { color: var(--brown); }
+
+/* While the phone menu is open, the chat and back-to-top buttons (which sit
+   above it) are hidden */
+html[data-menu-open] .h99-chat-widget,
+html[data-menu-open] .h99-top-button { visibility: hidden; }
