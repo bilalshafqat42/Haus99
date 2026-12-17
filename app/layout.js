@@ -92,7 +92,9 @@ const fontVars = [display, body, sans, cta].map((f) => f.variable).join(" ");
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={fontVars}>
+    // The pre-paint scripts below add classes and attributes to <html> (the
+    // preloader, cookie choice) before React hydrates: expected, not a bug
+    <html lang="en" className={fontVars} suppressHydrationWarning>
       <body>
         {/* Before first paint: hide the preloader for a session that has seen it,
             and mark a visitor who has already answered the cookie banner */}

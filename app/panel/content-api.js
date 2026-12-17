@@ -19,6 +19,8 @@ import { buildSiteContent } from "./sections";
 export const CONTENT_CACHE_TAG = "content";
 const REQUEST_TIMEOUT_MS = 5000;
 
+// stale is 5 minutes: Next.js only puts cached content in a route's App
+// Shell (instant client navigations) when stale is at least 5 minutes
 async function fetchPanelSections() {
   "use cache";
   cacheTag(CONTENT_CACHE_TAG);
@@ -26,7 +28,7 @@ async function fetchPanelSections() {
   const baseUrl = process.env.CONTENT_API_URL?.trim();
   const token = process.env.CONTENT_API_TOKEN?.trim();
   if (!baseUrl || !token) {
-    cacheLife({ stale: 60, revalidate: 300, expire: 86400 });
+    cacheLife({ stale: 300, revalidate: 300, expire: 86400 });
     return {};
   }
 
@@ -46,7 +48,7 @@ async function fetchPanelSections() {
           console.error("Panel content request failed: unexpected reply shape");
           break;
         }
-        cacheLife({ stale: 60, revalidate: 300, expire: 86400 });
+        cacheLife({ stale: 300, revalidate: 300, expire: 86400 });
         await writeLastGood(sections);
         return sections;
       }

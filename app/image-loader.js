@@ -18,7 +18,10 @@ const enabled = process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC
 
 export default function cloudflareImageLoader({ src, width, quality }) {
   // SVG logos are already sharp at any size
-  if (!enabled || /\.svg(?:[?#]|$)/i.test(src)) return src;
+  if (/\.svg(?:[?#]|$)/i.test(src)) return src;
+  // Without Cloudflare: the original file. The width rides along as a query
+  // the file server ignores, so next dev doesn't flag the loader as ignoring it.
+  if (!enabled) return `${src}${src.includes("?") ? "&" : "?"}w=${width}`;
   const options = `width=${width},quality=${quality || 75},format=auto`;
   // Local files as a path on this site; panel images as their full https address
   return `/cdn-cgi/image/${options}/${src.startsWith("/") ? src.slice(1) : src}`;
