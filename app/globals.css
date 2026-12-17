@@ -1144,7 +1144,8 @@ main.not-found:not(.thanks) { min-height: 80vh; padding-top: calc(72px + 64px); 
   /* The text runs the full width, under the counter and arrows */
   .residences .section-head .body { max-width: 1050px; }
   .residences .carousel-bar { position: relative; display: block; }
-  .residences .carousel-controls { position: absolute; top: 0; right: var(--gutter); }
+  /* Counter and arrows level with "See every residence type", at the foot of the text */
+  .residences .carousel-controls { position: absolute; top: auto; bottom: -3px; right: var(--gutter); }
   .residences .section-head .text-link { margin-top: 62px; }
   .residences .carousel-bar { margin-bottom: 96px; }
   /* Three cards and a sliver (about 21px) of the fourth, from x=182 to the frame edge */
