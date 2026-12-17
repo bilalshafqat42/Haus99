@@ -949,15 +949,24 @@ button.distance-row[aria-pressed="true"] .distance-icon { background: var(--gold
 .form-status:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .form-status { font-size: 15px; color: var(--white); }
 .form-status.is-error { color: #f3d3c3; }
+/* Phone and email: one row, centred, a single divider between them (all screens) */
 .register-contact {
-  display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 40px;
-  margin-top: 72px; font-size: 16px; font-weight: 300; /* phone and email both 16px */
+  display: flex; justify-content: center; align-items: center;
+  margin-top: 72px; font-size: 16px; font-weight: 300; line-height: 1.4;
 }
+.register-contact { --contact-gap: 28px; }
+.register-contact a { white-space: nowrap; }
+.register-contact a:first-child { padding-right: var(--contact-gap); }
+.register-contact a + a { padding-left: var(--contact-gap); border-left: 1px solid rgba(255, 255, 255, 0.35); }
 /* Phones: the section reads left-aligned, like the form */
 @media (max-width: 767px) {
   .register { text-align: left; }
   .register-text { margin: 32px 0 48px; text-wrap: pretty; }
-  .register-contact { justify-content: flex-start; flex-direction: column; gap: 12px; margin-top: 56px; }
+  .register-contact { margin-top: 56px; }
+  .register-contact { --contact-gap: 16px; }
+}
+@media (max-width: 374px) {
+  .register-contact { font-size: 15px; --contact-gap: 9px; }
 }
 .register-contact a:first-child { color: var(--white); }
 .register-contact a:last-child { color: rgba(255, 255, 255, 0.82); }
