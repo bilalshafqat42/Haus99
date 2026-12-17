@@ -224,7 +224,8 @@ main:focus { outline: none; }
   position: fixed;
   inset: var(--frame) var(--frame) auto;
   z-index: 50;
-  transition: background-color 0.3s, box-shadow 0.3s;
+  /* inset too: the bar slides into its flush, full-width position when scrolled */
+  transition: background-color 0.3s, box-shadow 0.3s, inset 0.3s;
 }
 .header-inner {
   max-width: calc(var(--content) + var(--gutter) * 2);
