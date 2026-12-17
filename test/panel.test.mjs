@@ -71,8 +71,11 @@ test("privacy page: saved '#' links now point to /privacy; other legal links are
   assert.ok(buildSiteContent({}).privacy.sections.length > 0);
 });
 
-test("footer permit: numbers and QR code come from the panel, empty by default", () => {
-  assert.equal(buildSiteContent({}).footer.permitNumber, "");
+test("footer permit: 180060 and the DLD QR by default, kept when the panel saved them empty", () => {
+  assert.equal(buildSiteContent({}).footer.permitNumber, "180060");
+  const empty = buildSiteContent({ footer: { permitNumber: "", qrImage: "" } }).footer;
+  assert.equal(empty.permitNumber, "180060");
+  assert.equal(empty.qrImage, "/brand/dld-permit-qr.svg");
   const { footer } = buildSiteContent({ footer: { permitNumber: "123456", reraNumber: "7890" } });
   assert.equal(footer.permitNumber, "123456");
   assert.equal(footer.reraNumber, "7890");

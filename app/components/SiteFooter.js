@@ -11,10 +11,9 @@ export const isRealLink = (href) => typeof href === "string" && href.trim() !== 
  *
  * Bottom row, two columns: the DLD advertising permit QR code with the permit
  * and RERA numbers on the left, the copyright on the right. The QR code is the
- * one DLD (Trakheesi) issues with the permit, uploaded in the panel: it is
- * never generated here, as only DLD's own code verifies the permit. Until it
- * is uploaded, staging shows an empty placeholder and live shows the numbers
- * only.
+ * one DLD (Trakheesi) issued with the permit (public/brand, or uploaded in
+ * the panel): it is never generated here, as only DLD's own code verifies
+ * the permit. A number not set yet is left out.
  */
 export default function SiteFooter({ site, footer, developers, base = "", showPlaceholder = false }) {
   const href = (h) => (base && typeof h === "string" && h.startsWith("#") ? `${base}${h}` : h);
@@ -91,16 +90,22 @@ export default function SiteFooter({ site, footer, developers, base = "", showPl
                 QR code
               </div>
             ) : null}
-            <dl>
-              <div>
-                <dt>DLD Permit No.</dt>
-                <dd>{permit || "To be confirmed"}</dd>
-              </div>
-              <div>
-                <dt>RERA Project No.</dt>
-                <dd>{rera || "To be confirmed"}</dd>
-              </div>
-            </dl>
+            {(permit || rera) && (
+              <dl>
+                {permit && (
+                  <div>
+                    <dt>DLD Permit No.</dt>
+                    <dd>{permit}</dd>
+                  </div>
+                )}
+                {rera && (
+                  <div>
+                    <dt>RERA Project No.</dt>
+                    <dd>{rera}</dd>
+                  </div>
+                )}
+              </dl>
+            )}
           </div>
           <p className="footer-copyright">{footer.copyright}</p>
         </div>

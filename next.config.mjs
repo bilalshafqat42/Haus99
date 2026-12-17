@@ -88,6 +88,11 @@ const nextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
         ],
       },
+      // The brochure saves as a file in every browser, rather than opening in a tab
+      {
+        source: "/haus-99-brochure.pdf",
+        headers: [{ key: "Content-Disposition", value: 'attachment; filename="HAUS-99-Brochure.pdf"' }],
+      },
       // Staging is never indexed: by the address a request came to...
       { source: "/:path*", has: [{ type: "host", value: "stg-.*" }], headers: [NOINDEX] },
       // ...and everywhere while the site is hidden from search (app/indexing.mjs).

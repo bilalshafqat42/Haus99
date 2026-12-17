@@ -207,6 +207,7 @@ export const SECTIONS = [
       text("officeAddress", "Address", site.address),
       link("brochureHref", "Brochure link", site.brochureHref, { helperText: "The brochure PDF, or #register for the form" }),
       link("privacyHref", "Privacy policy link", site.privacyHref),
+      link("brochureFile", "Brochure PDF", site.brochureFile, { helperText: "Downloaded when someone sends the register form" }),
       link("mapsHref", "Google Maps link", site.mapsHref),
     ],
   },
@@ -337,7 +338,7 @@ export function buildSiteContent(panel = {}) {
 
   return {
     // Saved panel copy predating the privacy page still links it to "#"
-    site: { ...site, ...v.contact, address: v.contact.officeAddress, privacyHref: toPrivacyPage("Privacy policy", v.contact.privacyHref) },
+    site: { ...site, ...v.contact, address: v.contact.officeAddress, privacyHref: toPrivacyPage("Privacy policy", v.contact.privacyHref), brochureFile: v.contact.brochureFile || site.brochureFile },
     nav: v.navigation.items.filter(isLink),
     hero: { ...hero, ...v.hero, tags: v.hero.tags.map((t) => t.label).filter(Boolean) },
     stats: v.stats.items.filter((s) => s.value && s.label),
@@ -385,6 +386,9 @@ export function buildSiteContent(panel = {}) {
         ...(v.footer.explore ?? footer.explore).filter(isLink).filter((l) => l.href !== "#collection"),
       ],
       legal: v.footer.legal.map((l) => ({ ...l, href: toPrivacyPage(l.label, l.href) })),
+      // An empty saved value keeps the permit details from app/content.js
+      permitNumber: v.footer.permitNumber || footer.permitNumber,
+      qrImage: v.footer.qrImage || footer.qrImage,
     },
     privacy: { ...privacy, ...v.privacy, sections: v.privacy.sections.filter((s) => s.heading || s.text) },
   };

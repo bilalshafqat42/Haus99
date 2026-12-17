@@ -17,6 +17,8 @@ export const site = {
   address: "Office 4701, Floor 47, Ubora Tower, Marasi Drive, Business Bay, Dubai",
   // TO CONFIRM: swap for the brochure PDF; until then it opens the register form
   brochureHref: "#register",
+  // The brochure PDF, downloaded once the register form is sent
+  brochureFile: "/haus-99-brochure.pdf",
   privacyHref: "/privacy", // draft wording: TO CONFIRM with Legal (see privacy below)
   mapsHref: "https://www.google.com/maps/search/?api=1&query=25.03889100969974%2C55.180593172505176", // the HAUS 99 plot
 };
@@ -182,11 +184,11 @@ export const footer = {
     { label: "Cookie notice", href: "#" },
   ],
   copyright: "© 2026 Refine and Hausen Developments",
-  // TO CONFIRM: from the DLD advertising permit (Trakheesi). The QR code is the
-  // image DLD issues with the permit, uploaded in the panel; never make one up.
-  permitNumber: "",
-  reraNumber: "",
-  qrImage: "",
+  // From the DLD advertising permit (Trakheesi), as printed in the brochure.
+  // The QR code is the image DLD issued with the permit; never make one up.
+  permitNumber: "180060",
+  reraNumber: "", // TO CONFIRM: shown once set
+  qrImage: "/brand/dld-permit-qr.svg",
 };
 
 /*
