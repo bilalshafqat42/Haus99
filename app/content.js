@@ -93,9 +93,12 @@ export const STAND_IN_IMAGES = {
     "/images/amenity-lobby.jpg": "/images/lobby-reception.webp",
   },
   amenities: {
-    "/images/amenity-pool.jpg": "/images/amenity-pool.webp",
-    "/images/amenity-podium.jpg": "/images/amenity-garden.webp",
-    "/images/amenity-lobby.jpg": "/images/lobby.webp",
+    "/images/amenity-pool.jpg": "/images/amenity-infinity-pool.webp",
+    "/images/amenity-podium.jpg": "/images/amenity-landscape-podium.webp",
+    "/images/amenity-lobby.jpg": "/images/amenity-lobby.webp",
+    "/images/amenity-pool.webp": "/images/amenity-infinity-pool.webp",
+    "/images/amenity-garden.webp": "/images/amenity-landscape-podium.webp",
+    "/images/lobby.webp": "/images/amenity-lobby.webp",
   },
 };
 
@@ -143,11 +146,14 @@ export const amenities = {
   eyebrow: "Amenities",
   title: "An Invitation to Enjoy More",
   text: "Spanning two thoughtfully curated levels, the amenity collection extends your living space into an effortless world of leisure, wellness and quiet connection.",
-  // TO CONFIRM: the design counts five amenities but only three are visible
+  // Headings from the image names in public/amenities. TO CONFIRM with
+  // Marketing: the Gym and Open-Air Cinema lines are drafts.
   items: [
-    { title: "Infinity Pool", text: "A rooftop pool and sun deck with the skyline beyond.", image: "/images/amenity-pool.webp" },
-    { title: "Landscaped Podium", text: "Gardens, a yoga deck and a sunken fire pit lounge.", image: "/images/amenity-garden.webp" },
-    { title: "Double-Height Lobby", text: "An attended arrival with direct lift access.", image: "/images/lobby.webp" },
+    { title: "Infinity Pool", text: "A rooftop pool and sun deck with the skyline beyond.", image: "/images/amenity-infinity-pool.webp" },
+    { title: "Landscape Podium", text: "Gardens, a yoga deck and a sunken fire pit lounge.", image: "/images/amenity-landscape-podium.webp" },
+    { title: "Open-Air Cinema", text: "Films under the stars, a few steps from home.", image: "/images/amenity-open-air-cinema.webp" },
+    { title: "Gym", text: "A fully equipped gym for everyday training.", image: "/images/amenity-gym.webp" },
+    { title: "Lobby", text: "An attended arrival with direct lift access.", image: "/images/amenity-lobby.webp" },
   ],
 };
 

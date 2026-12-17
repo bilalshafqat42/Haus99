@@ -281,9 +281,9 @@ export default function Carousel({
     <div className={`carousel carousel-${controls} ${className}`}>
       {controls === "top" && (
         <div className="carousel-bar container">
-          {head ?? (scrollable ? counter : <span />)}
+          {head ?? <span />}
           <div className="carousel-controls">
-            {head && scrollable && counter}
+            {scrollable && counter}
             {arrows}
           </div>
         </div>

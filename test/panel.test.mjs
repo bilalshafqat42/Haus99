@@ -120,5 +120,5 @@ test("carousel and amenities: saved stand-in images get the full-size renders, u
     amenities: { items: [{ title: "Pool", text: "", image: "/images/amenity-pool.jpg" }, { title: "Lobby", text: "", image: "/images/amenity-lobby.jpg" }] },
   });
   assert.deepEqual(project.slides.map((s) => s.image), ["/images/exterior.webp", "/uploads/mine.jpg"]);
-  assert.deepEqual(amenities.items.map((a) => a.image), ["/images/amenity-pool.webp", "/images/lobby.webp"]);
+  assert.deepEqual(amenities.items.map((a) => a.image), ["/images/amenity-infinity-pool.webp", "/images/amenity-lobby.webp"]);
 });

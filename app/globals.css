@@ -634,6 +634,9 @@ main:focus { outline: none; }
 }
 .carousel-cards .carousel-track { grid-auto-columns: clamp(260px, 30vw, 378px); gap: 26px; }
 .residences .section-head .body { max-width: 1000px; }
+/* Amenities: counter above the arrows, on the right, as in Residences */
+.carousel-amenities .carousel-controls { flex-direction: column; align-items: flex-end; gap: 16px; }
+@media (max-width: 767px) { .carousel-amenities .carousel-controls { flex-direction: row; align-items: center; gap: 20px; } }
 .residences .section-head .text-link { margin-top: 36px; }
 /* Desktop, as in the Figma: three full cards across the content width and
    about a tenth of the fourth showing at the right edge */
