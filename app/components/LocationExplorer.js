@@ -4,10 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import IllustrativeMap from "./IllustrativeMap";
 import { applyRoadStyle } from "./map-road-style";
 
-// The Figma shows the drawn, illustrative map, so the live Mapbox map is off.
-// Set LIVE_MAP to true to bring it back (the token stays in Render).
-const LIVE_MAP = false;
-const TOKEN = LIVE_MAP ? process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN : undefined;
+// The live Mapbox map, shown once NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN is set in
+// Render (read at build time, so redeploy after adding it). Without a token,
+// or if Mapbox fails to load, the drawn illustrative map is shown instead.
+const TOKEN = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN?.trim() || undefined;
 const STYLE_URL = process.env.NEXT_PUBLIC_MAPBOX_STYLE_URL || "mapbox://styles/mapbox/light-v11";
 
 // content.js keeps Google Maps order [lat, lng]; Mapbox wants [lng, lat].
