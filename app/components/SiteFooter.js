@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { HausenLogo, RefineLogo, isSvg } from "./Logos";
+import ManageCookies from "./cookies/ManageCookies";
 
 // "#" or empty: a page that does not exist yet (set it in the panel to make it a link)
 export const isRealLink = (href) => typeof href === "string" && href.trim() !== "" && href.trim() !== "#";
@@ -38,7 +39,7 @@ export default function SiteFooter({ site, footer, developers, base = "", showPl
               ))}
             </ul>
           </nav>
-          <div>
+          <div className="footer-contact">
             <p className="eyebrow">Contact</p>
             <ul>
               <li>
@@ -47,7 +48,11 @@ export default function SiteFooter({ site, footer, developers, base = "", showPl
               <li>
                 <a href={`mailto:${site.email}`}>{site.email}</a>
               </li>
-              <li>{site.address}</li>
+              <li className="footer-address">
+                {site.address.split("\n").map((line, i) => (
+                  <span key={i}>{line}</span>
+                ))}
+              </li>
             </ul>
           </div>
           <nav aria-label="Legal">
@@ -59,6 +64,9 @@ export default function SiteFooter({ site, footer, developers, base = "", showPl
                   {isRealLink(l.href) ? <a href={href(l.href)}>{l.label}</a> : <span>{l.label}</span>}
                 </li>
               ))}
+              <li>
+                <ManageCookies />
+              </li>
             </ul>
           </nav>
         </div>

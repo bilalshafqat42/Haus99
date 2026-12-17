@@ -14,7 +14,7 @@ export const site = {
   phoneLabel: "800 REFINE (733463)",
   phoneHref: "tel:800733463",
   email: "sales@refinedubai.com",
-  address: "Office 4701, Floor 47, Ubora Tower, Marasi Drive, Business Bay, Dubai",
+  address: "4701, Floor 47, Ubora Tower\nMarasi Drive, Business Bay, Dubai", // two lines in the footer
   // TO CONFIRM: swap for the brochure PDF; until then it opens the register form
   brochureHref: "#register",
   // The brochure PDF, downloaded once the register form is sent
@@ -66,7 +66,7 @@ export const project = {
     { image: "/images/amenity-pool.jpg", caption: "The Rooftop Pool" },
     { image: "/images/amenity-podium.jpg", caption: "The Landscaped Podium" },
     { image: "/images/amenity-lobby.jpg", caption: "The Double-Height Lobby" },
-    { image: "/images/residence-bedroom.jpg", caption: "A Residence Interior" },
+    { image: "/images/residence-bedroom.webp", caption: "A Residence Interior" },
   ],
 };
 
@@ -76,11 +76,13 @@ const RESIDENCE_IMAGES = {
   "1 Bedroom": "/images/residence-1br.webp",
   "2 Bedroom": "/images/residence-2br.webp",
 };
-const SHARED_RESIDENCE_IMAGE = "/images/residence-bedroom.jpg";
+// A HAUS 99 bedroom render at full size (it replaced a 378px crop from the Figma)
+const SHARED_RESIDENCE_IMAGE = "/images/residence-bedroom.webp";
+const OLD_SHARED_IMAGES = [SHARED_RESIDENCE_IMAGE, "/images/residence-bedroom.jpg"];
 
 /** The image for a residence type: an uploaded one wins, then the type's own render, then the shared one. */
 export function residenceImage(name, image) {
-  if (image && image !== SHARED_RESIDENCE_IMAGE) return image;
+  if (image && !OLD_SHARED_IMAGES.includes(image)) return image;
   return RESIDENCE_IMAGES[name] ?? SHARED_RESIDENCE_IMAGE;
 }
 
@@ -177,11 +179,11 @@ export const footer = {
     { label: "Location", href: "#location" },
     { label: "Payment", href: "#payment-plan" },
   ],
-  // TO CONFIRM: the terms and cookie pages do not exist yet
+  // Terms of use is hidden until approved wording exists; "Manage cookies"
+  // is added after these by the footer.
   legal: [
     { label: "Privacy policy", href: "/privacy" },
-    { label: "Terms of use", href: "#" },
-    { label: "Cookie notice", href: "#" },
+    { label: "Cookie policy", href: "/cookies" },
   ],
   copyright: "© 2026 Refine and Hausen Developments",
   // From the DLD advertising permit (Trakheesi), as printed in the brochure.
@@ -192,44 +194,109 @@ export const footer = {
 };
 
 /*
- * The privacy policy page (/privacy). DRAFT, written from what this site
- * actually collects: TO CONFIRM with Refine's legal counsel (UAE PDPL)
- * before it is relied on. Plain text only; each section is a heading and
- * its paragraphs, editable in the panel.
+ * Legal pages. Each section is a heading and its text, editable in the
+ * panel. In the text, each line is a paragraph; a line starting "- " is a
+ * bullet point and one starting "### " a smaller heading.
+ *
+ * Privacy policy: the Meriden Gate wording (Refine Project Management LLC,
+ * the same company), as asked, with the project name changed to HAUS 99.
+ * TO CONFIRM with Legal that Refine Project Management LLC is the right
+ * entity for HAUS 99 (developed by Hausen Developments).
  */
 export const privacy = {
-  title: "Privacy policy",
-  updated: "Last updated: December 2026",
-  intro:
-    "This policy explains how Refine and Hausen Developments (\"we\") collect and use personal information through the HAUS 99 website, in line with the UAE Personal Data Protection Law (Federal Decree-Law No. 45 of 2021).",
+  title: "Privacy Policy",
+  updated: "Last updated: 17 December 2026",
+  intro: "",
   sections: [
     {
-      heading: "What we collect",
-      text: "When you register your interest, we collect your name, email address and mobile number.\nWhen you use the chat, we collect what you choose to share: whether you are a buyer, investor or broker, your name, phone number, email address, preferred residence type, budget and, if you book one, a call-back time.\nWe also receive basic technical information, such as your IP address and browser type, which our hosting and security providers use to deliver the site and protect it from abuse.",
+      heading: "1. About Us",
+      text: "Refine Project Management LLC, a company registered and operating in the United Arab Emirates, is the project manager for the HAUS 99 development (the “Project”) hosted on the Website.\nWe are responsible for the collection, usage and protection of your personal data when you access or use the Website.",
     },
     {
-      heading: "How we use it",
-      text: "We use your details to respond to your enquiry, to send you the information you ask for (such as the brochure, floor plans and payment plan), to arrange a call at the time you choose, and to keep you informed about HAUS 99. We do not sell your personal information.",
+      heading: "2. Interpretation and Definitions",
+      text: "### Interpretation\nWords and phrases beginning with a capital letter have defined meanings. These definitions apply equally whether used in singular or plural.\n### Definitions\nFor the purposes of this Privacy Policy:\n- Account means an account created by You to access parts of the Website.\n- Company (also referred to as “we”, “us”, “our”) refers to Refine Project Management LLC.\n- Country means United Arab Emirates.\n- Device means any device (computer, tablet, mobile phone) used to access the Website.\n- Personal Data means any information that identifies or can identify an individual.\n- Service means the Website.\n- Service Provider means any third-party natural or legal person who processes the data on behalf of the Company.\n- Usage Data means data automatically collected when using the Website (for example: IP address, browser type, pages visited).\n- Website refers to the HAUS 99 website.\n- You means the individual or legal entity accessing or using the Website.",
     },
     {
-      heading: "Who we share it with",
-      text: "Your details are shared with the Refine sales team and, where relevant, Hausen Developments, so they can assist you. We also use service providers who host and secure this website and store enquiries on our behalf. They may only use your information to provide those services to us.",
+      heading: "3. Collecting and Using Your Personal Data",
+      text: "### Types of Data Collected\n### Personal Data\nWhen you use our Website, we may ask you to provide certain personal information to contact you or identify you. This may include (but is not limited to):\n- First name and last name\n- Email address\n- Phone number\n- Other contact information you provide when registering, enquiring or subscribing via the Website\n### Usage Data\nUsage Data is collected automatically when using the Website. This may include your Device’s IP address, browser type and version, pages of the Website visited, time and date of your visit, time spent on those pages, unique device identifiers and other diagnostic data.\nWhen accessing the Website via a mobile device, we may also collect information such as your mobile device unique ID, mobile operating system, the browser type, and other usage information.\n### Tracking Technologies and Cookies\nWe use cookies and similar tracking technologies (beacons, tags, scripts) to track the activity on our Website and store certain information. These technologies may include browser cookies, session cookies (deleted when you close your browser) or persistent cookies (remain on your device).\nThe cookies we use fall into the following categories:\n- Essential / Necessary Cookies: Required for the Website to function properly.\n- Functionality Cookies: Allow us to remember your preferences and enhance your experience.\n- Analytics / Performance Cookies: Help us monitor and improve how the Website is used.\n- Marketing Cookies: Used only with your consent, to measure our advertising and show you relevant offers.\nYou can change your cookie choices at any time from Manage cookies at the bottom of every page. Our Cookie Policy explains each category in more detail.\nYou can instruct your browser to refuse all cookies or indicate when a cookie is being sent; however, if you do not accept cookies, some parts of this Website may not be available to you.",
     },
     {
-      heading: "Cookies and analytics",
-      text: "This site may use analytics tools to understand how visitors use it, so we can improve it. These tools may set cookies in your browser. You can block or delete cookies in your browser settings at any time.",
+      heading: "4. Use of Your Personal Data",
+      text: "We may use your Personal Data for the following purposes:\n- To provide and maintain the Service, including to monitor usage.\n- To contact you via email, phone or other methods about enquiries you have made, or information you have requested.\n- To provide you with news, special offers and general information about our products or services, unless you have opted out of receiving such information.\n- To manage your requests, registration, and other interactions with us.\n- For business transfers: in connection with a merger, acquisition, re-organisation, or sale of company assets.\n- For other purposes: such as analysing usage trends, improving the Website, marketing and enhancing user experience.",
     },
     {
-      heading: "How long we keep it",
-      text: "We keep your information for as long as needed to respond to your enquiry and to follow up on your interest in HAUS 99, and as required by law. After that, it is deleted or anonymised.",
+      heading: "5. Disclosure of Your Personal Data",
+      text: "We may disclose your Personal Data in the following situations:\n- With Service Providers: we may share your data with third parties who help us provide the Service, such as website hosting, analytics and marketing platforms.\n- For Business Transfers: if the Company is involved in a merger, acquisition or asset sale, your Personal Data may be transferred.\n- With Affiliates: we may share your data with our subsidiaries or related entities, which shall honour this Privacy Policy.\n- With Business Partners: to offer you certain goods, services or promotions.\n- With Your Consent: we may disclose your data for other purposes with your consent.\n- For Law Enforcement & Legal Obligations: we may disclose your data where required by law or to defend our rights.",
     },
     {
-      heading: "Your rights",
-      text: "You can ask to see the personal information we hold about you, to correct it, to delete it, or to stop receiving marketing from us. To do so, email sales@refinedubai.com. We will respond within the time required by law.",
+      heading: "6. Retention of Your Personal Data",
+      text: "We will retain your Personal Data only as long as necessary to fulfil the purposes set out in this Privacy Policy, including to comply with legal obligations, resolve disputes and enforce agreements. Usage Data is generally retained for a shorter period unless required for security or maintenance.",
     },
     {
-      heading: "Contact us",
-      text: "Refine, Office 4701, Floor 47, Ubora Tower, Marasi Drive, Business Bay, Dubai.\nsales@refinedubai.com · 800 REFINE (733463)",
+      heading: "7. Transfer of Your Personal Data",
+      text: "Your information, including Personal Data, may be transferred to, and maintained on, computers located outside of your country of residence, where data protection laws may differ. By providing your information you consent to such transfer. We take all reasonable steps to ensure your data is treated securely and in accordance with this Privacy Policy.",
+    },
+    {
+      heading: "8. Delete Your Personal Data",
+      text: "You have the right to request deletion of your Personal Data that we have collected about you. If you have an Account on the Website, you may be able to delete or edit certain information via your profile settings. Alternatively, you can contact us at info@refinedubai.com to request data deletion or portability. Please note that we may retain some information where required by law or for legitimate business purposes.",
+    },
+    {
+      heading: "9. Security of Your Personal Data",
+      text: "We strive to use commercially acceptable means to protect your Personal Data. However, no method of transmission over the Internet or electronic storage is 100% secure. We cannot guarantee absolute security.",
+    },
+    {
+      heading: "10. Children’s Privacy",
+      text: "Our Service is not intended for any person under the age of 13. We do not knowingly collect Personal Data from children under 13. If you become aware that a child under 13 has provided us with personal information, please contact us so that we can delete it.",
+    },
+    {
+      heading: "11. Links to Other Websites",
+      text: "The Website may contain links to other sites that are not operated by us. If you click on a third-party link, you will be directed to that site and we strongly advise you to review that site’s Privacy Policy. We assume no responsibility for the content, privacy policies or practices of any third-party site.",
+    },
+    {
+      heading: "12. Changes to this Privacy Policy",
+      text: "We may update this Privacy Policy from time to time. We will notify you of any changes by posting the new Privacy Policy on the Website and updating the “Last updated” date. You are advised to review this page periodically. Changes are effective when posted.",
+    },
+    {
+      heading: "13. Contact Us",
+      text: "If you have any questions about this Privacy Policy, you can contact us via:\n- Address: Floor 47, Ubora Tower, Marasi Drive, Business Bay, Dubai, United Arab Emirates.\n- Email: info@refinedubai.com\n- Telephone: +971 4 330 0299\n- UAE Toll-Free: 800 REFINE (800 733463)\n- WhatsApp: +971 800 733 463",
+    },
+  ],
+};
+
+/*
+ * Cookie policy (/cookies), written to match the banner and what this site
+ * runs: no optional cookie is set until the visitor accepts it. TO CONFIRM
+ * with Legal, and update the analytics and marketing lists if tags are
+ * added in Google Tag Manager.
+ */
+export const cookies = {
+  title: "Cookie Policy",
+  updated: "Last updated: 17 December 2026",
+  intro: "This Cookie Policy explains how the HAUS 99 website uses cookies and similar technologies, and how you can control them. It should be read with our Privacy Policy.",
+  sections: [
+    {
+      heading: "1. What Cookies Are",
+      text: "Cookies are small text files placed on your device when you visit a website. Similar technologies, such as local storage, tags and scripts, work in a comparable way. We refer to all of them as “cookies” in this policy.",
+    },
+    {
+      heading: "2. How We Use Cookies",
+      text: "When you first visit the Website, a banner asks for your choice. Only necessary cookies are used until you decide. Analytics and marketing cookies are used only if you accept them, and you can change your choice at any time.",
+    },
+    {
+      heading: "3. The Cookies We Use",
+      text: "### Necessary\nRequired for the Website to work and to keep it secure, for example remembering your cookie choice on your device and protecting the Website from abuse. These cannot be switched off.\n### Analytics\nUsed only with your consent. They help us understand how visitors use the Website, such as which pages are visited and for how long, so we can improve it. These may include Google Analytics cookies set through Google Tag Manager (for example _ga and _ga_*).\n### Marketing\nUsed only with your consent. They help us measure our advertising and show you more relevant adverts on other websites and platforms. These may be set by advertising partners such as Google and Meta.",
+    },
+    {
+      heading: "4. Managing Your Choice",
+      text: "You can change or withdraw your consent at any time from Manage cookies at the bottom of every page.\nYou can also block or delete cookies in your browser settings. If you block necessary cookies, some parts of the Website may not work as intended.",
+    },
+    {
+      heading: "5. Changes to this Cookie Policy",
+      text: "We may update this Cookie Policy from time to time. Changes are posted on this page with a new “Last updated” date.",
+    },
+    {
+      heading: "6. Contact Us",
+      text: "If you have any questions about this Cookie Policy, please contact us at info@refinedubai.com or call 800 REFINE (800 733463).",
     },
   ],
 };

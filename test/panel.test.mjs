@@ -58,17 +58,25 @@ test("the push is skipped quietly until the panel is configured", async () => {
   assert.deepEqual(await pushManifestToPanel({}), { pushed: false, reason: "unconfigured" });
 });
 
-test("privacy page: saved '#' links now point to /privacy; other legal links are left alone", () => {
+test("legal links: saved '#' links lead to the new pages, Terms of use is hidden", () => {
   const content = buildSiteContent({
     contact: { privacyHref: "#" },
-    footer: { legal: [{ label: "Privacy policy", href: "#" }, { label: "Terms of use", href: "#" }] },
+    footer: {
+      legal: [
+        { label: "Privacy policy", href: "#" },
+        { label: "Terms of use", href: "#" },
+        { label: "Cookie notice", href: "#" },
+      ],
+    },
   });
   assert.equal(content.site.privacyHref, "/privacy");
   assert.deepEqual(content.footer.legal, [
     { label: "Privacy policy", href: "/privacy" },
-    { label: "Terms of use", href: "#" },
+    { label: "Cookie policy", href: "/cookies" },
   ]);
-  assert.ok(buildSiteContent({}).privacy.sections.length > 0);
+  assert.ok(content.privacy.sections.length > 10);
+  assert.ok(content.cookies.sections.length > 3);
+  assert.ok(!JSON.stringify(content.privacy).includes("Meriden"));
 });
 
 test("footer permit: 180060 and the DLD QR by default, kept when the panel saved them empty", () => {
@@ -79,4 +87,10 @@ test("footer permit: 180060 and the DLD QR by default, kept when the panel saved
   const { footer } = buildSiteContent({ footer: { permitNumber: "123456", reraNumber: "7890" } });
   assert.equal(footer.permitNumber, "123456");
   assert.equal(footer.reraNumber, "7890");
+});
+
+test("footer address: two lines without 'Office', also from the old one-line saved copy", () => {
+  assert.equal(buildSiteContent({}).site.address, "4701, Floor 47, Ubora Tower\nMarasi Drive, Business Bay, Dubai");
+  const saved = buildSiteContent({ contact: { officeAddress: "Office 4701, Floor 47, Ubora Tower, Marasi Drive, Business Bay, Dubai" } });
+  assert.equal(saved.site.address, "4701, Floor 47, Ubora Tower\nMarasi Drive, Business Bay, Dubai");
 });

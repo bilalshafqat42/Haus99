@@ -27,7 +27,7 @@ const list = (key, label, itemLabel, itemFields, items) => ({
   default: items,
 });
 
-const { site, nav, hero, stats, intro, project, residences, paymentPlan, amenities, location, developers, enquiry, footer, privacy } =
+const { site, nav, hero, stats, intro, project, residences, paymentPlan, amenities, location, developers, enquiry, footer, privacy, cookies } =
   defaults;
 
 export const SECTION_GROUPS = [
@@ -204,7 +204,7 @@ export const SECTIONS = [
       link("phoneHref", "Phone link", site.phoneHref, { helperText: "For example tel:800733463" }),
       text("email", "Email", site.email),
       // Was "address": renamed so the office address from the Figma replaces the old saved one
-      text("officeAddress", "Address", site.address),
+      long("officeAddress", "Address", site.address, { helperText: "Shown on two lines in the footer: put the second line on a new line" }),
       link("brochureHref", "Brochure link", site.brochureHref, { helperText: "The brochure PDF, or #register for the form" }),
       link("privacyHref", "Privacy policy link", site.privacyHref),
       link("brochureFile", "Brochure PDF", site.brochureFile, { helperText: "Downloaded when someone sends the register form" }),
@@ -234,14 +234,25 @@ export const SECTIONS = [
     ],
   },
   {
-    slug: "privacy",
+    slug: "privacy-policy",
     label: "Privacy policy",
     group: "settings",
     fields: [
       text("title", "Title", privacy.title),
       text("updated", "Last updated line", privacy.updated),
       long("intro", "Introduction", privacy.intro),
-      list("sections", "Sections", "Section", [text("heading", "Heading"), long("text", "Text")], privacy.sections),
+      list("sections", "Sections", "Section", [text("heading", "Heading"), long("text", "Text", "", { helperText: 'One paragraph per line. Start a line with "- " for a bullet point or "### " for a smaller heading.' })], privacy.sections),
+    ],
+  },
+  {
+    slug: "cookie-policy",
+    label: "Cookie policy",
+    group: "settings",
+    fields: [
+      text("title", "Title", cookies.title),
+      text("updated", "Last updated line", cookies.updated),
+      long("intro", "Introduction", cookies.intro),
+      list("sections", "Sections", "Section", [text("heading", "Heading"), long("text", "Text", "", { helperText: 'One paragraph per line. Start a line with "- " for a bullet point or "### " for a smaller heading.' })], cookies.sections),
     ],
   },
 ];
@@ -327,18 +338,41 @@ const iconFor = (place) => defaultPlace(place)?.icon ?? null;
  * the panel's values applied. `panel` is { slug: { key: value } } as the
  * panel's content API returns it, or {} to render the defaults.
  */
-// The privacy page now exists: a "Privacy policy" link still saved as "#" (or empty) points to it
+// The privacy and cookie pages now exist: a link to them still saved as "#"
+// (or empty) points to them. Terms of use is hidden until it has approved wording.
 function toPrivacyPage(label, href) {
   const unset = !href || href.trim() === "#";
-  return unset && /privacy/i.test(label ?? "") ? "/privacy" : href;
+  if (!unset) return href;
+  if (/privacy/i.test(label ?? "")) return "/privacy";
+  if (/cookie/i.test(label ?? "")) return "/cookies";
+  return href;
 }
+
+// Saved on one line before the footer showed it on two: break before the
+// street, and drop the leading "Office" (as asked for the footer)
+function twoLineAddress(address = "") {
+  const lines = address.includes("\n") ? address : address.replace(/,\s*(Marasi Drive)/, "\n$1");
+  return lines.replace(/^\s*Office\s+/i, "");
+}
+
+function legalLinks(saved) {
+  return saved
+    .filter((l) => !/terms/i.test(l.label ?? ""))
+    .map((l) => ({ ...l, label: /^cookie notice$/i.test(l.label ?? "") ? "Cookie policy" : l.label, href: toPrivacyPage(l.label, l.href) }));
+}
+
+const legalPage = (defaults, saved) => ({
+  ...defaults,
+  ...saved,
+  sections: (saved.sections ?? defaults.sections).filter((s) => s.heading || s.text),
+});
 
 export function buildSiteContent(panel = {}) {
   const v = Object.fromEntries(SECTIONS.map(({ slug }) => [slug, sectionValues(slug, panel)]));
 
   return {
     // Saved panel copy predating the privacy page still links it to "#"
-    site: { ...site, ...v.contact, address: v.contact.officeAddress, privacyHref: toPrivacyPage("Privacy policy", v.contact.privacyHref), brochureFile: v.contact.brochureFile || site.brochureFile },
+    site: { ...site, ...v.contact, address: twoLineAddress(v.contact.officeAddress), privacyHref: toPrivacyPage("Privacy policy", v.contact.privacyHref), brochureFile: v.contact.brochureFile || site.brochureFile },
     nav: v.navigation.items.filter(isLink),
     hero: { ...hero, ...v.hero, tags: v.hero.tags.map((t) => t.label).filter(Boolean) },
     stats: v.stats.items.filter((s) => s.value && s.label),
@@ -385,12 +419,13 @@ export function buildSiteContent(panel = {}) {
         ...footer.explore.filter((l) => l.href === "#collection"),
         ...(v.footer.explore ?? footer.explore).filter(isLink).filter((l) => l.href !== "#collection"),
       ],
-      legal: v.footer.legal.map((l) => ({ ...l, href: toPrivacyPage(l.label, l.href) })),
+      legal: legalLinks(v.footer.legal),
       // An empty saved value keeps the permit details from app/content.js
       permitNumber: v.footer.permitNumber || footer.permitNumber,
       qrImage: v.footer.qrImage || footer.qrImage,
     },
-    privacy: { ...privacy, ...v.privacy, sections: v.privacy.sections.filter((s) => s.heading || s.text) },
+    privacy: legalPage(privacy, v["privacy-policy"]),
+    cookies: legalPage(cookies, v["cookie-policy"]),
   };
 }
 

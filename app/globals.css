@@ -926,6 +926,7 @@ button.distance-row[aria-pressed="true"] .distance-icon { background: var(--gold
   .footer-grid { grid-template-columns: 1.35fr 1fr 1fr 0.8fr; }
   .footer-grid > :first-child { grid-column: auto; }
 }
+.footer-address span { display: block; }
 .footer-blurb { margin-top: 36px; max-width: 290px; font-size: 14px; line-height: 1.6; color: var(--text); }
 .footer ul { display: grid; gap: 18px; font-size: 14px; color: var(--ink); }
 /* Links at least 24px tall to tap, without moving the lines apart */
@@ -976,6 +977,9 @@ button.distance-row[aria-pressed="true"] .distance-icon { background: var(--gold
 .legal section { margin-top: 48px; }
 .legal-heading { font-family: var(--font-display); font-weight: 300; font-size: 26px; line-height: 1.25; margin: 0 0 16px; color: var(--ink); }
 .legal .body { margin: 0 0 14px; color: var(--text); }
+.legal-sub { margin: 24px 0 10px; font-size: 13px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); }
+.legal-list { margin: 0 0 16px; padding-left: 20px; display: grid; gap: 8px; color: var(--text); font-size: 16px; line-height: 1.6; }
+.legal-list li::marker { color: var(--gold); }
 @media (max-width: 767px) {
   .legal { padding-top: calc(68px + 56px); padding-bottom: 88px; }
   .legal section { margin-top: 36px; }
@@ -1040,6 +1044,12 @@ button.distance-row[aria-pressed="true"] .distance-icon { background: var(--gold
 .thanks-brochure { margin: 0; font-size: 14px; color: var(--text); }
 .thanks-brochure a { color: var(--brown); text-decoration: underline; text-underline-offset: 3px; }
 .not-found h1 { font-size: clamp(26px, 6vw, 36px); margin: 0; }
+/* The 404 sits between the header and footer: room for the header bar */
+main.not-found:not(.thanks) { min-height: 80vh; padding-top: calc(72px + 64px); padding-bottom: 96px; }
+.not-found .eyebrow { margin: 4px 0 0; }
+.not-found-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; margin-top: 12px; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; }
+.not-found-links a { padding: 6px 0; color: var(--ink); border-bottom: 1px solid var(--line-warm); }
+.not-found-links a:hover { color: var(--brown); border-color: var(--brown); }
 
 /* ------------------------------------------------------------------ */
 .nowrap { white-space: nowrap; }
@@ -1117,7 +1127,62 @@ button.distance-row[aria-pressed="true"] .distance-icon { background: var(--gold
   .enquiry-form .btn { width: 130px; }
 
   /* Footer */
-  .footer-grid { grid-template-columns: 34fr 19.2fr 30.9fr 15.9fr; column-gap: 0; }
+  /* Desktop order: Explore, Legal, then Contact on the right */
+  .footer-grid { grid-template-columns: 34fr 19.2fr 19.2fr 27.6fr; column-gap: 0; }
+  .footer-grid > nav[aria-label="Legal"] { order: 3; }
+  .footer-grid > .footer-contact { order: 4; }
   .footer-partners { border-bottom-color: rgba(31, 27, 24, 0.12); }
   .footer-partners > div:first-child img { width: 116px; }
 }
+
+/* ------------------------------------------------------------------ */
+/* Cookie banner                                                      */
+/* ------------------------------------------------------------------ */
+.cookie-banner {
+  position: fixed; z-index: 90; left: 24px; bottom: 24px; width: 420px;
+  max-height: calc(100dvh - 48px); overflow-y: auto;
+  padding: 32px; background: var(--ink); color: var(--white);
+  border: 1px solid rgba(199, 150, 91, 0.4);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35); outline: none;
+}
+/* A visitor who has answered never sees it, even before the scripts run */
+html[data-consent-decided] .cookie-banner:not(.is-managing) { display: none; }
+.cookie-banner .eyebrow { color: var(--gold); margin: 0; }
+.cookie-title { margin: 12px 0 4px; font-family: var(--font-display); font-weight: 300; font-size: 26px; line-height: 1.2; }
+.cookie-text { margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: rgba(255, 255, 255, 0.8); }
+.cookie-text a, .cookie-more { color: var(--white); text-decoration: underline; text-underline-offset: 4px; }
+.cookie-text a:hover, .cookie-more:hover { color: var(--gold); }
+.cookie-choices { list-style: none; margin: 24px 0 0; padding: 0; border-top: 1px solid rgba(255, 255, 255, 0.15); }
+.cookie-choices li { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding: 16px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.15); }
+.cookie-choice-title { margin: 0; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; }
+.cookie-choice-text { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: rgba(255, 255, 255, 0.65); }
+.cookie-switch {
+  position: relative; flex: none; width: 44px; height: 24px; margin-top: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 999px; background: transparent; cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+.cookie-switch span {
+  position: absolute; top: 50%; left: 3px; width: 16px; height: 16px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.8); transform: translateY(-50%); transition: left 0.25s, background-color 0.25s;
+}
+.cookie-switch[aria-checked="true"] { background: var(--gold); border-color: var(--gold); }
+.cookie-switch[aria-checked="true"] span { left: 23px; background: var(--ink); }
+.cookie-switch:disabled { cursor: not-allowed; opacity: 0.6; }
+.cookie-switch:focus-visible, .cookie-more:focus-visible, .cookie-banner .btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.cookie-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
+.cookie-actions .btn, .cookie-save { min-height: 44px; padding-inline: 12px; width: 100%; }
+.cookie-save { margin-top: 12px; }
+.cookie-more { margin-top: 16px; padding: 4px 0; background: none; border: 0; font-size: 14px; cursor: pointer; }
+@media (max-width: 599px) {
+  .cookie-banner { left: 12px; right: 12px; bottom: 12px; width: auto; padding: 24px; max-height: calc(100dvh - 24px); }
+  /* The chat and back-to-top buttons sit under the banner on phones: hidden until it closes */
+  html[data-cookie-banner-open] .h99-chat-widget,
+  html[data-cookie-banner-open] .h99-top-button { visibility: hidden; }
+}
+
+/* Footer: "Manage cookies" is a button that looks like the links beside it */
+.footer-link-button {
+  padding: 4px 0; margin-block: -4px; background: none; border: 0;
+  font: inherit; color: inherit; cursor: pointer; text-align: left;
+}
+.footer-link-button:hover { color: var(--brown); }

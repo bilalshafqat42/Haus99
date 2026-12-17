@@ -4,6 +4,8 @@ import { getSiteUrl } from "./site-url";
 import { searchIndexingAllowed } from "./indexing.mjs";
 import { getGtmId } from "./gtm.mjs";
 import GoogleTagManager from "./components/GoogleTagManager";
+import CookieBanner from "./components/cookies/CookieBanner";
+import { CONSENT_DECIDED_SCRIPT } from "./components/cookies/keys.mjs";
 import "./globals.css";
 
 // Headings: Butler (Light for headlines, Medium available for emphasis)
@@ -97,10 +99,13 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={fontVars}>
       <body>
+        {/* Marks <html> for a visitor who has already answered the cookie banner, before it renders */}
+        <script dangerouslySetInnerHTML={{ __html: CONSENT_DECIDED_SCRIPT }} />
         <a href="#main" className="skip-link">
           Skip to content
         </a>
         {children}
+        <CookieBanner />
         <GoogleTagManager id={getGtmId()} />
       </body>
     </html>
