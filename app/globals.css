@@ -1130,7 +1130,7 @@ main.not-found:not(.thanks) { min-height: 80vh; padding-top: calc(72px + 64px); 
   .amenities .section-head .h2, .developers .h2, .register .h2 { font-size: clamp(36px, 3.08vw, 54px); }
 
   /* Intro */
-  .intro .monogram { width: 80px; }
+  .intro .monogram { width: auto; height: 50px; }
   .intro-text { max-width: 602px; letter-spacing: 0.01em; line-height: 1.6; text-wrap: pretty; }
 
   /* Project */
@@ -1164,7 +1164,7 @@ main.not-found:not(.thanks) { min-height: 80vh; padding-top: calc(72px + 64px); 
   /* Amenities */
   .amenities .section-head { padding-top: calc(var(--section-y) - 34px); }
   .amenities { padding-bottom: calc(var(--section-y) + 57px); }
-  .amenities .monogram { width: 54px; }
+  .amenities .monogram { width: auto; height: 40px; }
   .amenities .carousel-progress { margin-top: 76px; }
   /* 456px cards at 1440: two and a bit more than half, out to the frame edge */
   .amenities .carousel-amenities .carousel-track {
