@@ -767,7 +767,7 @@ export default function Chat({ residences = [], phoneHref = "" }) {
       >
         <div className="h99-chat-header">
           <span className="h99-chat-avatar" aria-hidden="true">
-            <Image src="/brand/monogram.png" alt="" width={26} height={24} />
+            <Image src="/brand/h.svg" alt="" width={26} height={25} />
           </span>
           <span className="h99-chat-header-text">
             <span className="h99-chat-header-name">{PROJECT_NAME}</span>

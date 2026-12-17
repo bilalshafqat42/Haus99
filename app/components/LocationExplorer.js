@@ -74,7 +74,7 @@ function projectElement(name, area) {
   const badge = document.createElement("span");
   badge.className = "project-callout__badge";
   const img = document.createElement("img");
-  img.src = "/brand/monogram.png";
+  img.src = "/brand/h.svg";
   img.alt = "";
   badge.append(img);
   const text = document.createElement("span");

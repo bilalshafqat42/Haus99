@@ -15,7 +15,7 @@ export default async function NotFound() {
       <Header nav={nav} base="/" solid />
       <main id="main" tabIndex={-1} className="not-found">
         <div className="not-found-inner">
-          <Image src="/brand/monogram.png" alt="" width={44} height={41} className="monogram" />
+          <Image src="/brand/h.svg" alt="" width={44} height={42} className="monogram" />
           <p className="eyebrow">Error 404</p>
           <h1 className="display h2">This page could not be found</h1>
           <p className="body">The link may be out of date. Everything about HAUS 99 is on the main page.</p>

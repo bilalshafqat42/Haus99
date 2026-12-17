@@ -63,7 +63,7 @@ export default function IllustrativeMap() {
       <g transform="translate(759 409)">
         <circle r="60" fill="var(--map-pin-halo)" />
         <circle r="29" fill="#fff" stroke="var(--gold)" strokeWidth="1.5" />
-        <image href="/brand/monogram.png" x="-14" y="-14" width="28" height="26" />
+        <image href="/brand/h.svg" x="-14" y="-13" width="28" height="27" />
         <text x="44" y="5" className="map-pin-label">
           HAUS 99
         </text>

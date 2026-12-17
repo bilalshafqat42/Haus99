@@ -19,7 +19,7 @@ export default async function ThankYouPage() {
     <main id="main" className="not-found thanks">
       <AutoRedirect href="/" delay={15000} />
       <div className="not-found-inner">
-        <Image src="/brand/monogram.png" alt="" width={44} height={41} className="monogram" />
+        <Image src="/brand/h.svg" alt="" width={44} height={42} className="monogram" />
         <p className="eyebrow">Thank you</p>
         <h1 className="display h2">Your request has been received</h1>
         <p className="body">

@@ -63,8 +63,8 @@ function StructuredData({ site, intro }) {
   );
 }
 
-function Monogram({ className = "" }) {
-  return <Image src="/brand/monogram.png" alt="" width={44} height={41} className={`monogram ${className}`} />;
+function Monogram({ className = "", src = "/brand/h.svg", width = 44, height = 42 }) {
+  return <Image src={src} alt="" width={width} height={height} className={`monogram ${className}`} />;
 }
 
 export default async function Home() {
@@ -238,7 +238,7 @@ export default async function Home() {
         {/* Amenities */}
         <section className="frame tint amenities" id="amenities">
           <div className="container section-head">
-            <Monogram />
+            <Monogram src="/brand/99%20monogram.svg" height={40} />
             <p className="eyebrow">{amenities.eyebrow}</p>
             <h2 className="display h2">{amenities.title}</h2>
             <p className="body">{amenities.text}</p>
