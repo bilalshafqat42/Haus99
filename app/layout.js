@@ -46,7 +46,7 @@ const cta = Archivo({
 
 const title = "HAUS 99 | 99 Private Residences in Jumeirah Village Triangle";
 const description =
-  "Studios to four-bedroom townhouses in Jumeirah Village Triangle, Dubai, from AED 594,000. 30/70 payment plan, handover Q4 2028. Developed by Hausen, powered by Refine.";
+  "Studios to four-bedroom townhouses in Jumeirah Village Triangle, Dubai, from AED 595,000. 30/70 payment plan, handover Q4 2028. Developed by Hausen, powered by Refine.";
 const shareImage = { url: "/images/og-share.jpg", width: 1200, height: 630, alt: "HAUS 99, Jumeirah Village Triangle" };
 
 /** @type {import("next").Metadata} */

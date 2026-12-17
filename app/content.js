@@ -42,7 +42,7 @@ export const stats = [
   { value: "318 – 3,263", label: "Sq ft" },
   { value: "Q4 2028", label: "Completion" },
   { value: "30 / 70", label: "Payment plan" },
-  { value: "AED 594,000", label: "Studios from" },
+  { value: "AED 595,000", label: "Studios from" },
 ];
 
 export const intro = {
@@ -114,17 +114,19 @@ export const residences = {
   linkLabel: "See every residence type",
   // TO CONFIRM: where this link should go (a floor-plan page or brochure); for now the enquiry form
   linkHref: "#register",
-  // Studio, 1 and 2 Bedroom figures are from the Figma. TO CONFIRM: types 4 to 9 need Sales sign-off.
+  // Starting prices and sizes from Marketing (99 homes: 48 studios, 12 one
+  // bedrooms, 24 one bedrooms + sunroom, 3 two bedrooms, 3 two bedrooms +
+  // maid, 1 + 1 duplexes, 4 + 3 townhouses)
   items: [
-    { name: "Studio", kind: "Apartment", price: "AED 594,000", size: "318 sq ft" },
+    { name: "Studio", kind: "Apartment", price: "AED 595,000", size: "318 sq ft" },
     { name: "1 Bedroom", kind: "Apartment", price: "AED 1,041,000", size: "668 sq ft" },
-    { name: "2 Bedroom", kind: "Apartment", price: "AED 1,623,000", size: "1,124 sq ft" },
-    { name: "1 Bedroom + Sunroom", kind: "Apartment", price: "Price on request", size: "Size TBC" },
-    { name: "2 Bedroom + Sunroom", kind: "Apartment", price: "Price on request", size: "Size TBC" },
-    { name: "2 Bedroom Duplex", kind: "Duplex", price: "Price on request", size: "Size TBC" },
-    { name: "3 Bedroom Duplex", kind: "Duplex", price: "Price on request", size: "Size TBC" },
-    { name: "3 Bedroom", kind: "Townhouse", price: "Price on request", size: "Size TBC" },
-    { name: "4 Bedroom", kind: "Townhouse", price: "Price on request", size: "3,263 sq ft" },
+    { name: "1 Bedroom + Sunroom", kind: "Apartment", price: "AED 1,216,000", size: "863 sq ft" },
+    { name: "2 Bedroom", kind: "Apartment", price: "AED 1,626,000", size: "1,124 sq ft" },
+    { name: "2 Bedroom + Maid", kind: "Apartment", price: "AED 1,668,000", size: "1,086 sq ft" },
+    { name: "3 BHK Duplex + Maid", kind: "Duplex", price: "AED 3,037,000", size: "2,308 sq ft" },
+    { name: "4 BHK Duplex + Maid", kind: "Duplex", price: "AED 3,508,000", size: "2,601 sq ft" },
+    { name: "3 BHK Townhouse + Maid", kind: "Townhouse", price: "AED 3,325,000", size: "2,244 sq ft" },
+    { name: "4 BHK Townhouse + Maid", kind: "Townhouse", price: "AED 3,777,000", size: "2,803 sq ft" },
   ].map((item) => ({ ...item, image: residenceImage(item.name) })),
 };
 

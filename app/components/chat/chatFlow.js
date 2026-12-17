@@ -162,8 +162,9 @@ export const SEARCH_STAGES = [
 ];
 
 /*
- * Around HAUS 99's prices: studios from AED 594,000, one bedrooms from
- * AED 1,041,000, two bedrooms from AED 1,623,000, larger homes above.
+ * Around HAUS 99's prices: studios from AED 595,000, one bedrooms from
+ * AED 1,041,000, two bedrooms from AED 1,626,000, duplexes and townhouses
+ * from AED 3,037,000.
  */
 export const BUDGET_BRACKETS = [
   { id: "500k_1m", label: "AED 500K to 1M" },
