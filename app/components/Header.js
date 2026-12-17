@@ -1,5 +1,7 @@
 "use client";
 
+import HausLogo from "./HausLogo";
+
 import { useEffect, useRef, useState } from "react";
 
 // Matches the breakpoint in globals.css where the links fold into the menu
@@ -82,7 +84,7 @@ export default function Header({ nav, base = "", solid = false }) {
     <header ref={headerRef} className={`header${scrolled || solid ? " is-solid" : ""}${open ? " is-open" : ""}`}>
       <div className="header-inner">
         <a href={base ? "/" : "#main"} className="wordmark" aria-label={base ? "HAUS 99, main page" : "HAUS 99, back to top"} onClick={close}>
-          HAUS 99
+          <HausLogo />
         </a>
 
         <nav className="header-nav" id="site-nav" aria-label="Main">

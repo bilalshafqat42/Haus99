@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { HausenLogo, RefineLogo, isSvg } from "./Logos";
 import ManageCookies from "./cookies/ManageCookies";
+import HausLogo from "./HausLogo";
 
 // "#" or empty: a page that does not exist yet (set it in the panel to make it a link)
 export const isRealLink = (href) => typeof href === "string" && href.trim() !== "" && href.trim() !== "#";
@@ -26,7 +27,10 @@ export default function SiteFooter({ site, footer, developers, base = "", showPl
       <div className="container">
         <div className="footer-grid">
           <div>
-            <p className="wordmark wordmark-dark">HAUS 99</p>
+            <p className="wordmark wordmark-dark">
+              <HausLogo />
+              <span className="sr-only">HAUS 99</span>
+            </p>
             <p className="footer-blurb">{footer.blurb}</p>
           </div>
           <nav aria-label="Explore">

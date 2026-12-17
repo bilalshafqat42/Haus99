@@ -151,15 +151,15 @@ main:focus { outline: none; }
 .body { font-size: clamp(16px, 1.25vw, 18px); line-height: 1.72; color: var(--text); font-weight: 300; }
 .lede { font-size: 18px; line-height: 1.62; color: var(--text); font-weight: 300; max-width: 680px; margin-inline: auto; }
 
+/* The HAUS 99 logo (HausLogo.js): an inline SVG in currentColor, so `color`
+   sets its colour and `font-size` its size, as with the text it replaced */
 .wordmark {
-  font-family: var(--font-wordmark), serif;
+  display: inline-block;
   font-size: 40px;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0.02em;
+  line-height: 0;
   color: var(--white);
-  font-variant-numeric: oldstyle-nums;
 }
+.haus-logo { display: block; width: 3.9em; height: auto; }
 .wordmark-dark { color: var(--ink); font-size: 46px; }
 
 .text-link {

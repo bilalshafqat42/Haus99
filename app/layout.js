@@ -1,4 +1,4 @@
-import { Inter, Archivo, Cormorant_Garamond } from "next/font/google";
+import { Inter, Archivo } from "next/font/google";
 import localFont from "next/font/local";
 import { getSiteUrl } from "./site-url";
 import { searchIndexingAllowed } from "./indexing.mjs";
@@ -41,13 +41,6 @@ const cta = Archivo({
   display: "swap",
 });
 
-// The HAUS 99 wordmark only, until the logo SVG is supplied
-const wordmark = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["500"],
-  variable: "--font-wordmark",
-  display: "swap",
-});
 
 const title = "HAUS 99 | 99 Private Residences in Jumeirah Village Triangle";
 const description =
@@ -93,7 +86,7 @@ export const viewport = {
   themeColor: "#5b6147",
 };
 
-const fontVars = [display, body, sans, cta, wordmark].map((f) => f.variable).join(" ");
+const fontVars = [display, body, sans, cta].map((f) => f.variable).join(" ");
 
 export default function RootLayout({ children }) {
   return (
